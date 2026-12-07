@@ -7,7 +7,7 @@
     "expiresAt": "2029-09-09T02:16:00.000Z"
   },
   "maintenance": {
-    "active": true,
+    "active": false,
     "message": "UNDER DEVELOPMENT"
   },
   "version": "1.1",
