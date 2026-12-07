@@ -1,0 +1,1088 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15231c">
+<title>MoveDay — Your Next Chapter</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#101913;
+ --panel:#1c2920;
+ --panel2:#26372b;
+ --text:#f1f3eb;
+ --muted:#9eafa0;
+ --accent:#b9d6a9;
+ --border:#ffffff12;
+}
+body.light{
+ --bg:#f2f2e9;
+ --panel:#ffffff;
+ --panel2:#e5ecdf;
+ --text:#23362a;
+ --muted:#637568;
+ --accent:#547b56;
+ --border:#00000012;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ transition:background .4s,color .4s;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;transition:.2s}
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.12)}
+button,input,textarea,select{border-radius:12px}
+button{
+ border:0;
+ background:var(--accent);
+ color:var(--bg);
+ padding:13px 18px;
+ font-weight:bold;
+}
+input,textarea,select{
+ width:100%;
+ padding:14px;
+ background:var(--panel2);
+ border:1px solid var(--border);
+ color:var(--text);
+ margin:6px 0;
+ outline:none;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:100px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-2px}
+h2{letter-spacing:-1px}
+small,.muted{color:var(--muted)}
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:#101913;
+ color:#e5eddf;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ transition:opacity .8s,visibility .8s;
+}
+#intro.hide{opacity:0;visibility:hidden}
+.glow{
+ position:absolute;
+ width:400px;
+ height:400px;
+ background:#82ad79;
+ filter:blur(150px);
+ opacity:.2;
+ border-radius:50%;
+ animation:float 5s infinite alternate;
+}
+.intro-content{text-align:center;z-index:1}
+.logo{
+ width:78px;height:78px;
+ border-radius:24px;
+ background:#b9d6a9;
+ color:#23362a;
+ display:grid;
+ place-items:center;
+ margin:0 auto 24px;
+ animation:enter 1s both;
+}
+.intro-title{
+ font-size:56px;
+ font-weight:bold;
+ letter-spacing:-4px;
+ animation:enter 1s .4s both;
+}
+.intro-sub{animation:enter 1s .9s both;color:#9eafa0}
+.loading{
+ width:170px;height:3px;
+ margin:30px auto;
+ background:#ffffff18;
+ overflow:hidden;border-radius:20px;
+}
+.loading div{
+ height:100%;
+ background:#b9d6a9;
+ animation:load 3s linear both;
+}
+@keyframes load{from{width:0}to{width:100%}}
+@keyframes enter{
+ from{opacity:0;transform:translateY(20px);filter:blur(8px)}
+ to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@keyframes float{
+ to{transform:translate(100px,-80px) scale(1.3)}
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 35px #b9d6a933}
+}
+.sidebar{
+ position:fixed;
+ top:0;bottom:0;left:0;
+ width:235px;
+ padding:28px 18px;
+ border-right:1px solid var(--border);
+ background:var(--panel);
+ z-index:10;
+}
+.brand{font-size:28px;font-weight:bold;letter-spacing:-1.5px}
+.brand span{color:var(--accent)}
+.nav{display:grid;gap:7px;margin-top:35px}
+.nav button{
+ text-align:left;
+ color:var(--muted);
+ background:transparent;
+ font-weight:normal;
+}
+.nav button.active{
+ background:var(--panel2);
+ color:var(--accent);
+ font-weight:bold;
+}
+main{
+ margin-left:235px;
+ padding:35px;
+ max-width:1500px;
+}
+.topbar{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ margin-bottom:30px;
+}
+.eyebrow{
+ font-size:11px;
+ letter-spacing:2px;
+ font-weight:bold;
+ color:var(--accent);
+ margin-bottom:12px;
+}
+.page{display:none}
+.page.active{display:block;animation:enter .45s both}
+.hero{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(135deg,#2c4833,#1c2d23);
+ color:#eaf1e4;
+ border:1px solid #ffffff12;
+ padding:30px;
+ border-radius:26px;
+ margin-bottom:22px;
+ animation:pulse 5s infinite;
+}
+.hero-art{
+ position:absolute;
+ right:20px;bottom:0;
+ width:230px;
+ opacity:.65;
+ pointer-events:none;
+}
+.countdown{
+ display:flex;
+ gap:18px;
+ position:relative;
+ z-index:1;
+ margin:25px 0;
+}
+.countdown strong{
+ display:block;
+ font-size:clamp(25px,5vw,48px);
+ font-variant-numeric:tabular-nums;
+ letter-spacing:-2px;
+}
+.countdown small{color:#b8c8b8;font-size:10px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.card{
+ padding:23px;
+ border:1px solid var(--border);
+ border-radius:20px;
+ background:var(--panel);
+ margin-bottom:16px;
+ animation:enter .5s both;
+}
+.tile{cursor:pointer;transition:.25s;margin:0}
+.tile:hover{
+ transform:translateY(-5px);
+ border-color:var(--accent);
+}
+.tile h3{margin:12px 0 6px}
+.tile-icon{
+ width:44px;height:44px;
+ border-radius:14px;
+ background:var(--panel2);
+ display:grid;place-items:center;
+ color:var(--accent);
+ font-size:23px;
+}
+.progress{
+ height:8px;
+ background:var(--panel2);
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0;
+}
+.progress div{
+ height:100%;
+ background:var(--accent);
+ transition:width .6s cubic-bezier(.2,.8,.2,1);
+}
+.task{
+ display:flex;align-items:center;
+ gap:12px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+}
+.task input{width:19px;height:19px;accent-color:var(--accent)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.secondary{
+ background:var(--panel2);
+ color:var(--text);
+}
+.danger{background:#713c3c;color:#fff}
+.item{
+ background:var(--panel2);
+ border-radius:14px;
+ padding:17px;
+ margin-top:10px;
+}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{
+ position:fixed;
+ bottom:25px;right:25px;
+ background:var(--accent);
+ color:var(--bg);
+ padding:16px 22px;
+ border-radius:15px;
+ z-index:200;
+ opacity:0;
+ transform:translateY(20px);
+ transition:.3s;
+ pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+.route{
+ background:#263b2c;
+ border-radius:20px;
+ padding:22px;
+ color:#d9e9d1;
+ margin-bottom:20px;
+}
+.route svg{width:100%;height:150px}
+.route-line{
+ stroke-dasharray:8 8;
+ animation:routeMove 1s linear infinite;
+}
+@keyframes routeMove{to{stroke-dashoffset:-32}}
+#eta{font-size:36px;letter-spacing:-1.5px}
+.photo{
+ width:100%;max-height:320px;
+ object-fit:cover;
+ border-radius:15px;
+ margin-top:12px;
+}
+.confetti{
+ position:fixed;
+ top:-15px;
+ width:8px;height:14px;
+ z-index:300;
+ pointer-events:none;
+ animation:fall 2.5s linear forwards;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(720deg)}
+}
+#arrival{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#14251c;
+ color:#dcebd6;
+ z-index:90;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:25px;
+}
+#arrival.show{display:flex}
+#arrival>div{animation:enter 1.5s both}
+@media(max-width:760px){
+ .sidebar{
+  top:auto;bottom:0;width:100%;
+  height:76px;padding:7px;
+  border-right:0;border-top:1px solid var(--border);
+ }
+ .sidebar .brand,.sidebar .side-note{display:none}
+ .nav{display:flex;overflow:auto;margin:0;gap:3px}
+ .nav button{white-space:nowrap;font-size:12px;padding:17px 12px}
+ main{margin:0;padding:20px 16px 100px}
+ .hero{padding:22px}
+ .hero-art{width:150px;opacity:.25}
+ .grid{gap:10px}
+ .card{padding:17px}
+ .countdown{gap:15px}
+ #toast{bottom:90px;right:15px;left:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+body.reduce-motion *,body.reduce-motion *::before{
+ animation-duration:.01ms!important;
+ transition-duration:.01ms!important;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+ <div class="glow"></div>
+ <div class="intro-content">
+  <div class="logo">
+   <svg width="45" height="45" viewBox="0 0 48 48" fill="none">
+    <path d="M5 23L24 7L43 23M10 20V42H38V20M19 42V28H29V42"
+     stroke="currentColor" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+  </div>
+  <div class="intro-title">MoveDay.</div>
+  <p class="intro-sub">Every ending is a new beginning.</p>
+  <div class="loading"><div></div></div>
+  <small>Preparing your next chapter</small>
+ </div>
+</div>
+
+<aside class="sidebar">
+ <div class="brand">MoveDay<span>.</span></div>
+ <small class="side-note">Your next chapter</small>
+ <nav class="nav">
+  <button data-page="home" class="active">Overview</button>
+  <button data-page="tasks">Daily missions</button>
+  <button data-page="boxes">Box inventory</button>
+  <button data-page="journey">Home journey</button>
+  <button data-page="room">Room studio</button>
+  <button data-page="journal">Moving journal</button>
+  <button data-page="settings">Settings</button>
+ </nav>
+</aside>
+
+<main>
+ <header class="topbar">
+  <div>
+   <small id="today"></small>
+   <div id="mode" class="eyebrow" style="margin:6px 0 0"></div>
+  </div>
+  <button class="secondary" onclick="showPage('settings')">Settings</button>
+ </header>
+
+ <section id="home" class="page active">
+  <div class="eyebrow">YOUR NEXT CHAPTER</div>
+  <h1 id="greeting">Home is on the horizon.</h1>
+  <p class="muted">A little closer to a fresh start.</p>
+
+  <div class="hero">
+   <div class="eyebrow" style="color:#c2d9b8">THE BIG DAY</div>
+   <h2 id="movingDateLabel">December 11, 2026</h2>
+   <div class="countdown">
+    <div><strong id="days">00</strong><small>DAYS</small></div>
+    <div><strong id="hours">00</strong><small>HOURS</small></div>
+    <div><strong id="minutes">00</strong><small>MINUTES</small></div>
+    <div><strong id="seconds">00</strong><small>SECONDS</small></div>
+   </div>
+   <small id="countdownMessage">Your new beginning awaits.</small>
+
+   <svg class="hero-art" viewBox="0 0 240 180">
+    <circle cx="180" cy="35" r="25" fill="#d9c99d"/>
+    <path d="M0 150Q60 70 120 140Q180 80 240 140V180H0Z" fill="#58755a"/>
+    <path d="M50 90L120 35L190 90" fill="none" stroke="#eee9d7" stroke-width="8" stroke-linecap="round"/>
+    <path d="M62 85L120 43L178 85V160H62Z" fill="#a9bda0"/>
+    <rect x="109" y="115" width="27" height="45" rx="3" fill="#45644c"/>
+    <rect x="78" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
+    <rect x="145" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
+    <path d="M123 160Q110 168 90 180" stroke="#d9c99d" stroke-width="15" fill="none"/>
+   </svg>
+  </div>
+
+  <div class="card">
+   <div class="eyebrow">MOVING PROGRESS</div>
+   <h2 id="progressText">0% complete</h2>
+   <div class="progress"><div id="progressBar"></div></div>
+   <small id="progressDetail"></small>
+  </div>
+
+  <div class="grid">
+   <div class="card tile" onclick="showPage('tasks')" tabindex="0" role="button">
+    <div class="tile-icon">✓</div>
+    <h3>Daily missions</h3><small>One step at a time</small>
+   </div>
+   <div class="card tile" onclick="showPage('boxes')" tabindex="0" role="button">
+    <div class="tile-icon">□</div>
+    <h3>Box inventory</h3><small id="boxSummary">0 boxes</small>
+   </div>
+   <div class="card tile" onclick="showPage('journey')" tabindex="0" role="button">
+    <div class="tile-icon">↗</div>
+    <h3>Home journey</h3><small id="journeySummary">Plan your route</small>
+   </div>
+   <div class="card tile" onclick="showPage('room')" tabindex="0" role="button">
+    <div class="tile-icon">⌂</div>
+    <h3>Room studio</h3><small>Make it yours</small>
+   </div>
+   <div class="card tile" onclick="showPage('journal')" tabindex="0" role="button">
+    <div class="tile-icon">✎</div>
+    <h3>Moving journal</h3><small>Remember this chapter</small>
+   </div>
+   <div class="card tile" onclick="showPage('tasks');document.getElementById('taskFilter').value='Essentials';renderTasks()" tabindex="0" role="button">
+    <div class="tile-icon">☆</div>
+    <h3>Essentials</h3><small>Keep the important things close</small>
+   </div>
+  </div>
+ </section>
+
+ <section id="tasks" class="page">
+  <div class="eyebrow">YOUR MOVING PLAN</div>
+  <h1>Daily missions.</h1>
+  <p class="muted">Small steps make a big difference.</p>
+  <div class="card">
+   <select id="taskFilter" onchange="renderTasks()">
+    <option>All tasks</option>
+    <option>Preparation</option>
+    <option>Moving day</option>
+    <option>Essentials</option>
+    <option>Settling in</option>
+   </select>
+   <div id="taskList"></div>
+  </div>
+  <div class="card">
+   <h3>Add a mission</h3>
+   <input id="newTask" placeholder="What needs to be done?">
+   <select id="newCategory">
+    <option>Preparation</option>
+    <option>Moving day</option>
+    <option>Essentials</option>
+    <option>Settling in</option>
+   </select>
+   <button onclick="addTask()">Add mission</button>
+  </div>
+ </section>
+
+ <section id="boxes" class="page">
+  <div class="eyebrow">PACKING COMMAND CENTER</div>
+  <h1>Box inventory.</h1>
+  <p class="muted">Know exactly where everything is.</p>
+  <div class="card">
+   <h3>Create a box</h3>
+   <input id="boxName" placeholder="Box name">
+   <input id="boxRoom" placeholder="Destination room">
+   <textarea id="boxItems" placeholder="What's inside?"></textarea>
+   <button onclick="addBox()">Create box</button>
+  </div>
+  <div class="card">
+   <input id="boxSearch" placeholder="Search boxes or belongings..." oninput="renderBoxes()">
+   <div id="boxList"></div>
+  </div>
+ </section>
+
+ <section id="journey" class="page">
+  <div class="eyebrow">THE ROAD HOME</div>
+  <h1>Your home journey.</h1>
+  <div class="route">
+   <svg viewBox="0 0 340 150">
+    <path d="M0 40H340M0 110H340M80 0V150M250 0V150"
+     stroke="#ffffff0d" stroke-width="18"/>
+    <path class="route-line" d="M35 115H110V70H240V35H300"
+     stroke="#b9d6a9" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="35" cy="115" r="10" fill="#b9d6a9"/>
+    <circle cx="300" cy="35" r="23" fill="#b9d6a9"/>
+    <path d="M287 35L300 24L313 35M291 33V47H309V33"
+     stroke="#263b2c" stroke-width="2.5" fill="none"/>
+   </svg>
+   <small>YOUR NEW HOUSE IS</small>
+   <h2 id="eta">Ready when you are.</h2>
+   <p id="distance">Calculate your journey below.</p>
+   <small>Decorative route illustration, not a live map.</small>
+  </div>
+  <div class="card">
+   <h3>Home addresses</h3>
+   <small>Saved on this device. Avoid entering these on a shared device.</small>
+   <input id="oldAddress" placeholder="Current home address" autocomplete="off">
+   <input id="newAddress" placeholder="New home address" autocomplete="off">
+   <button onclick="saveAddresses()">Save addresses</button>
+  </div>
+  <div class="card">
+   <h3>Calculate your journey</h3>
+   <p class="muted">
+    Route calculation sends addresses to OpenStreetMap's geocoding service
+    and route coordinates to OSRM. Estimates do not include live traffic.
+   </p>
+   <label class="task">
+    <input type="checkbox" id="routeConsent">
+    <span>I agree to share the required location information with these services for this calculation.</span>
+   </label>
+   <div class="row" style="margin-top:15px">
+    <button onclick="calculateRoute(false)">Calculate from old home</button>
+    <button class="secondary" onclick="calculateRoute(true)">Use current location</button>
+   </div>
+   <p id="routeStatus" class="muted" style="margin-top:15px"></p>
+   <button class="secondary" onclick="openNavigation()">Open Google Maps</button>
+  </div>
+  <div class="card">
+   <h3>Welcome home</h3>
+   <p class="muted">When you arrive, celebrate your new beginning.</p>
+   <button onclick="arrive()">I've arrived!</button>
+  </div>
+ </section>
+
+ <section id="room" class="page">
+  <div class="eyebrow">MAKE IT YOURS</div>
+  <h1>Room studio.</h1>
+  <div class="card">
+   <h3>My new bedroom</h3>
+   <input type="file" id="roomFile" accept="image/*" onchange="savePhoto(this)">
+   <img id="roomPhoto" class="photo" hidden alt="Your room reference">
+   <textarea id="roomNotes" placeholder="Furniture layout, desk setup, bunk bed, lighting, decorations..."></textarea>
+   <button onclick="saveRoom()">Save room plan</button>
+  </div>
+ </section>
+
+ <section id="journal" class="page">
+  <div class="eyebrow">MEMORIES IN THE MAKING</div>
+  <h1>Moving journal.</h1>
+  <div class="card">
+   <h3>Record a moment</h3>
+   <textarea id="journalText" placeholder="How are you feeling about the move?"></textarea>
+   <button onclick="addJournal()">Save memory</button>
+  </div>
+  <div id="journalList"></div>
+ </section>
+
+ <section id="settings" class="page">
+  <div class="eyebrow">YOUR EXPERIENCE</div>
+  <h1>Settings.</h1>
+  <div class="card">
+   <h3>Personalization</h3>
+   <label>Moving date</label>
+   <input type="date" id="dateSetting">
+   <label>Appearance</label>
+   <select id="themeSetting">
+    <option value="dark">Forest dark</option>
+    <option value="light">Warm light</option>
+   </select>
+   <label class="task">
+    <input type="checkbox" id="motionSetting">
+    <span>Reduce animations</span>
+   </label>
+   <button onclick="saveSettings()">Save settings</button>
+  </div>
+  <div class="card">
+   <h3>App experience</h3>
+   <button onclick="playIntro()">Replay startup</button>
+  </div>
+  <div class="card">
+   <h3>Your data</h3>
+   <p class="muted">Backups contain your saved addresses, notes and other personal information. Keep them private.</p>
+   <div class="row">
+    <button onclick="exportData()">Export backup</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button>
+    <button class="danger" onclick="resetData()">Reset app</button>
+   </div>
+   <input type="file" id="importFile" accept=".json" hidden onchange="importData(this)" style="display:none">
+  </div>
+ </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<div id="arrival">
+ <div>
+  <svg width="110" height="110" viewBox="0 0 48 48" fill="none">
+   <path d="M5 23L24 7L43 23M10 20V42H38V20M19 42V28H29V42"
+    stroke="#b9d6a9" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <h1 style="font-size:55px">Welcome home.</h1>
+  <p>Your next chapter starts here.</p>
+  <button onclick="document.getElementById('arrival').classList.remove('show');showPage('tasks');document.getElementById('taskFilter').value='Settling in';renderTasks()">Begin settling in</button>
+ </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'moveday-v1';
+
+function defaults(){
+ const tasks = [
+  ['Organize personal belongings','Preparation'],
+  ['Pack decorations','Preparation'],
+  ['Pack clothes','Preparation'],
+  ['Organize electronics and cables','Preparation'],
+  ['Label every box','Preparation'],
+  ['Plan your new bedroom','Preparation'],
+  ['Charge your devices','Essentials'],
+  ['Pack toiletries','Essentials'],
+  ['Pack a change of clothes','Essentials'],
+  ['Keep chargers accessible','Essentials'],
+  ['Check for forgotten belongings','Moving day'],
+  ['Check all moving boxes','Moving day'],
+  ['Final room walkthrough','Moving day'],
+  ['Unpack essentials','Settling in'],
+  ['Set up your bed','Settling in'],
+  ['Organize your desk','Settling in'],
+  ['Connect to Wi-Fi','Settling in'],
+  ['Decorate your new room','Settling in']
+ ];
+ return {
+  date:'2026-12-11',
+  theme:'dark',
+  reduceMotion:false,
+  arrived:false,
+  tasks:tasks.map((t,i)=>({id:i,title:t[0],category:t[1],done:false})),
+  boxes:[],
+  oldAddress:'',
+  newAddress:'',
+  roomNotes:'',
+  roomPhoto:'',
+  journal:[]
+ };
+}
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  return saved ? {...defaults(),...saved} : defaults();
+ }catch{return defaults()}
+}
+
+let data=load();
+let toastTimer;
+let routeBusy=false;
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  return true;
+ }catch{
+  notify('Storage is full or unavailable. Export a backup.');
+  return false;
+ }
+}
+
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2800);
+}
+
+function showPage(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(page).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+ });
+ window.scrollTo({top:0,behavior:'instant'});
+ refresh();
+}
+
+document.querySelectorAll('.nav button').forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
+document.querySelectorAll('.tile').forEach(t=>{
+ t.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}
+ });
+});
+
+function playIntro(){
+ const intro=$('intro');
+ intro.classList.remove('hide');
+ const content=intro.querySelector('.intro-content');
+ const clone=content.cloneNode(true);
+ content.replaceWith(clone);
+ setTimeout(()=>intro.classList.add('hide'),data.reduceMotion?100:3400);
+}
+
+function tick(){
+ const now=new Date();
+ const target=new Date(data.date+'T00:00:00');
+ const remaining=Math.max(0,target-now);
+ const values=[
+  Math.floor(remaining/86400000),
+  Math.floor(remaining/3600000)%24,
+  Math.floor(remaining/60000)%60,
+  Math.floor(remaining/1000)%60
+ ];
+ ['days','hours','minutes','seconds'].forEach((id,i)=>{
+  $(id).textContent=String(values[i]).padStart(2,'0');
+ });
+ $('today').textContent=now.toLocaleDateString(undefined,{
+  weekday:'long',month:'long',day:'numeric'
+ });
+ $('movingDateLabel').textContent=target.toLocaleDateString(undefined,{
+  month:'long',day:'numeric',year:'numeric'
+ });
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const daysLeft=Math.round((target-today)/86400000);
+ let mode='PREPARATION MODE';
+ let greeting='Home is on the horizon.';
+ let message='Your new beginning awaits.';
+ if(daysLeft===1){
+  mode='FINAL COUNTDOWN';
+  greeting='Tomorrow, everything changes.';
+ }else if(daysLeft===0){
+  mode='MOVING DAY MODE';
+  greeting="It's moving day!";
+  message='Today is the big day.';
+ }else if(daysLeft<0){
+  mode='SETTLING IN';
+  greeting='A new chapter begins.';
+  message='Your moving date has passed.';
+ }
+ if(data.arrived){
+  mode='WELCOME HOME';
+  greeting='Welcome to your new home.';
+  message='Make your new space yours.';
+ }
+ $('mode').textContent=mode;
+ $('greeting').textContent=greeting;
+ $('countdownMessage').textContent=message;
+}
+
+function renderProgress(){
+ const done=data.tasks.filter(t=>t.done).length;
+ const percent=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+ $('progressText').textContent=percent+'% complete';
+ $('progressBar').style.width=percent+'%';
+ $('progressDetail').textContent=done+' of '+data.tasks.length+' missions completed';
+ $('boxSummary').textContent=data.boxes.length+' boxes tracked';
+}
+
+function renderTasks(){
+ const list=$('taskList');
+ list.replaceChildren();
+ const filter=$('taskFilter').value;
+ data.tasks.filter(t=>filter==='All tasks'||t.category===filter).forEach(t=>{
+  const row=document.createElement('label');
+  row.className='task'+(t.done?' done':'');
+  const check=document.createElement('input');
+  check.type='checkbox';
+  check.checked=t.done;
+  const title=document.createElement('span');
+  title.textContent=t.title;
+  check.onchange=()=>{
+   t.done=check.checked;
+   save();
+   renderTasks();
+   renderProgress();
+   if(t.done){
+    notify('Mission completed!');
+    if(data.tasks.every(x=>x.done))celebrate();
+   }
+  };
+  row.append(check,title);
+  list.append(row);
+ });
+}
+
+function addTask(){
+ const title=$('newTask').value.trim();
+ if(!title)return notify('Enter a mission first.');
+ data.tasks.push({
+  id:Date.now(),title,
+  category:$('newCategory').value,done:false
+ });
+ $('newTask').value='';
+ save();refresh();notify('Mission added.');
+}
+
+function addBox(){
+ const name=$('boxName').value.trim();
+ if(!name)return notify('Give your box a name.');
+ data.boxes.push({
+  id:Date.now(),
+  name,
+  room:$('boxRoom').value,
+  items:$('boxItems').value,
+  status:'Not packed'
+ });
+ ['boxName','boxRoom','boxItems'].forEach(id=>$(id).value='');
+ save();refresh();notify('Box added.');
+}
+
+function renderBoxes(){
+ const list=$('boxList');
+ list.replaceChildren();
+ const query=$('boxSearch').value.toLowerCase();
+ const boxes=data.boxes.filter(b=>
+  [b.name,b.room,b.items].join(' ').toLowerCase().includes(query)
+ );
+ if(!boxes.length)list.textContent='No matching boxes yet.';
+ boxes.forEach(b=>{
+  const card=document.createElement('div');
+  card.className='item';
+  const title=document.createElement('h3');
+  title.textContent=b.name;
+  const room=document.createElement('small');
+  room.textContent=b.room||'No room assigned';
+  const items=document.createElement('p');
+  items.textContent=b.items||'No items recorded';
+  const status=document.createElement('select');
+  ['Not packed','Packed','In transit','Arrived','Unpacked'].forEach(s=>{
+   status.add(new Option(s,s));
+  });
+  status.value=b.status;
+  status.onchange=()=>{
+   b.status=status.value;save();notify('Box status updated.');
+  };
+  const remove=document.createElement('button');
+  remove.className='secondary';
+  remove.textContent='Remove box';
+  remove.onclick=()=>{
+   if(confirm('Remove this box?')){
+    data.boxes=data.boxes.filter(x=>x.id!==b.id);
+    save();refresh();
+   }
+  };
+  card.append(title,room,items,status,remove);
+  list.append(card);
+ });
+}
+
+function saveAddresses(){
+ data.oldAddress=$('oldAddress').value.trim();
+ data.newAddress=$('newAddress').value.trim();
+ if(save())notify('Addresses saved on this device.');
+}
+
+async function geocode(address){
+ const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(address);
+ const response=await fetch(url);
+ if(!response.ok)throw Error('Address lookup is unavailable.');
+ const results=await response.json();
+ if(!results.length)throw Error('Address not found. Check the spelling.');
+ return [Number(results[0].lon),Number(results[0].lat)];
+}
+
+function currentLocation(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(Error('Location is unavailable.'));
+  navigator.geolocation.getCurrentPosition(
+   p=>resolve([p.coords.longitude,p.coords.latitude]),
+   ()=>reject(Error('Location permission was denied or unavailable.')),
+   {enableHighAccuracy:false,timeout:15000,maximumAge:0}
+  );
+ });
+}
+
+async function calculateRoute(useLocation){
+ if(routeBusy)return;
+ if(!$('routeConsent').checked){
+  return notify('Please review and accept the location-sharing notice.');
+ }
+ const destination=$('newAddress').value.trim();
+ const origin=$('oldAddress').value.trim();
+ if(!destination||(!useLocation&&!origin)){
+  return notify('Enter the required addresses.');
+ }
+ routeBusy=true;
+ $('routeStatus').textContent='Calculating your journey...';
+ try{
+  const start=useLocation?await currentLocation():await geocode(origin);
+  if(!useLocation)await new Promise(r=>setTimeout(r,1200));
+  const end=await geocode(destination);
+  const url='https://router.project-osrm.org/route/v1/driving/'+
+   start.join(',')+';'+end.join(',')+'?overview=false';
+  const response=await fetch(url);
+  if(!response.ok)throw Error('Routing service unavailable.');
+  const result=await response.json();
+  if(!result.routes?.length)throw Error('No driving route found.');
+  const route=result.routes[0];
+  const mins=Math.max(1,Math.round(route.duration/60));
+  const miles=(route.distance/1609.344).toFixed(1);
+  const eta=new Date(Date.now()+route.duration*1000);
+  $('eta').textContent=mins+' minutes away!';
+  $('distance').textContent=miles+' miles · Estimated arrival '+
+   eta.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  $('journeySummary').textContent=mins+' minutes away';
+  $('routeStatus').textContent='Estimated driving time, without live traffic. Recalculate to update.';
+  notify('Journey calculated.');
+ }catch(error){
+  $('eta').textContent='Journey unavailable';
+  $('distance').textContent='Try again or open Google Maps.';
+  $('routeStatus').textContent=error.message;
+ }finally{
+  routeBusy=false;
+ }
+}
+
+function openNavigation(){
+ const destination=$('newAddress').value.trim();
+ if(!destination)return notify('Enter your new home address first.');
+ if(!confirm('Open Google Maps and share your destination address with Google?'))return;
+ window.open(
+  'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving',
+  '_blank','noopener,noreferrer'
+ );
+}
+
+function arrive(){
+ data.arrived=true;
+ save();tick();
+ $('arrival').classList.add('show');
+ celebrate();
+}
+
+function saveRoom(){
+ data.roomNotes=$('roomNotes').value;
+ if(save())notify('Room plan saved.');
+}
+
+function savePhoto(input){
+ const file=input.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/'))return notify('Select an image.');
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,1000/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   data.roomPhoto=canvas.toDataURL('image/jpeg',.75);
+   $('roomPhoto').src=data.roomPhoto;
+   $('roomPhoto').hidden=false;
+   if(save())notify('Room photo saved.');
+  };
+  img.onerror=()=>notify('This image format could not be opened.');
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function addJournal(){
+ const text=$('journalText').value.trim();
+ if(!text)return notify('Write something first.');
+ data.journal.unshift({text,date:new Date().toISOString()});
+ $('journalText').value='';
+ save();renderJournal();notify('Memory saved.');
+}
+
+function renderJournal(){
+ const list=$('journalList');
+ list.replaceChildren();
+ data.journal.forEach(entry=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const date=document.createElement('small');
+  date.textContent=new Date(entry.date).toLocaleString();
+  const text=document.createElement('p');
+  text.style.whiteSpace='pre-wrap';
+  text.style.overflowWrap='anywhere';
+  text.style.marginTop='12px';
+  text.textContent=entry.text;
+  card.append(date,text);
+  list.append(card);
+ });
+}
+
+function applyTheme(){
+ document.body.classList.toggle('light',data.theme==='light');
+ document.body.classList.toggle('reduce-motion',data.reduceMotion);
+}
+
+function saveSettings(){
+ if(!$('dateSetting').value)return notify('Choose a moving date.');
+ data.date=$('dateSetting').value;
+ data.theme=$('themeSetting').value;
+ data.reduceMotion=$('motionSetting').checked;
+ applyTheme();save();tick();notify('Settings saved.');
+}
+
+function celebrate(){
+ if(data.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<65;i++){
+  const particle=document.createElement('div');
+  particle.className='confetti';
+  particle.style.left=Math.random()*100+'vw';
+  particle.style.background=['#b9d6a9','#e8d5a5','#ffffff','#6d9a7c'][i%4];
+  particle.style.animationDelay=Math.random()*.7+'s';
+  document.body.append(particle);
+  setTimeout(()=>particle.remove(),3500);
+ }
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;link.download='MoveDay-backup.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function importData(input){
+ try{
+  const imported=JSON.parse(await input.files[0].text());
+  if(!Array.isArray(imported.tasks)||!Array.isArray(imported.boxes)||
+     !Array.isArray(imported.journal)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(imported.date.replace(/\\/g,''))){
+   // Validate the date independently.
+   if(!Array.isArray(imported.tasks)||!Array.isArray(imported.boxes)||
+      !Array.isArray(imported.journal)||!/^\d{4}-\d{2}-\d{2}$/.test(imported.date)){
+    throw Error('Invalid backup');
+   }
+  }
+  if(!confirm('Replace your current MoveDay data?'))return;
+  data={...defaults(),...imported};
+  save();location.reload();
+ }catch{notify('Unable to import this backup.')}
+ input.value='';
+}
+
+function resetData(){
+ if(confirm('Permanently clear all MoveDay data on this device?')){
+  localStorage.removeItem(KEY);
+  location.reload();
+ }
+}
+
+function refresh(){
+ renderProgress();
+ renderTasks();
+ renderBoxes();
+ renderJournal();
+ tick();
+}
+
+$('oldAddress').value=data.oldAddress;
+$('newAddress').value=data.newAddress;
+$('roomNotes').value=data.roomNotes;
+$('dateSetting').value=data.date;
+$('themeSetting').value=data.theme;
+$('motionSetting').checked=data.reduceMotion;
+
+if(data.roomPhoto){
+ $('roomPhoto').src=data.roomPhoto;
+ $('roomPhoto').hidden=false;
+}
+
+applyTheme();
+refresh();
+playIntro();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
