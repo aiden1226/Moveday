@@ -1,1 +1,14 @@
-BLANK
+{
+  "announcement": {
+    "active": false,
+    "title": "",
+    "message": "",
+    "type": "general",
+    "expiresAt": null
+  },
+  "maintenance": {
+    "active": false,
+    "message": ""
+  },
+  "version": "1.2"
+}
