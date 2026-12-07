@@ -1,0 +1,1867 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101913">
+<title>MoveDay — Your Next Chapter</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#101913;
+ --panel:#1c2920;
+ --panel2:#26372b;
+ --text:#f1f3eb;
+ --muted:#9eafa0;
+ --accent:#b9d6a9;
+ --border:#ffffff15;
+}
+body.light{
+ --bg:#f2f2e9;
+ --panel:#fff;
+ --panel2:#e5ecdf;
+ --text:#23362a;
+ --muted:#637568;
+ --accent:#547b56;
+ --border:#00000015;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ transition:background .4s,color .4s;
+}
+button,input,select,textarea{font:inherit}
+button{
+ border:0;
+ border-radius:12px;
+ padding:13px 18px;
+ background:var(--accent);
+ color:var(--bg);
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{
+ width:100%;
+ padding:14px;
+ margin:6px 0;
+ border:1px solid var(--border);
+ border-radius:12px;
+ background:var(--panel2);
+ color:var(--text);
+ outline:none;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:100px;resize:vertical}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-2px}
+h2{letter-spacing:-1px}
+small,.muted{color:var(--muted)}
+.secondary{background:var(--panel2);color:var(--text)}
+.danger{background:#713c3c;color:white}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow{
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:2px;
+ color:var(--accent);
+ margin-bottom:12px;
+}
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ display:grid;
+ place-items:center;
+ background:#101913;
+ color:#e5eddf;
+ overflow:hidden;
+ transition:opacity .8s,visibility .8s;
+}
+#intro.hide{opacity:0;visibility:hidden}
+.glow{
+ position:absolute;
+ width:400px;height:400px;
+ border-radius:50%;
+ background:#82ad79;
+ filter:blur(140px);
+ opacity:.25;
+ animation:float 5s infinite alternate;
+}
+.intro-content{text-align:center;z-index:1}
+.logo{
+ width:78px;height:78px;
+ border-radius:24px;
+ background:#b9d6a9;
+ color:#23362a;
+ display:grid;place-items:center;
+ margin:0 auto 24px;
+ animation:enter 1s both;
+}
+.intro-title{
+ font-size:56px;
+ font-weight:bold;
+ letter-spacing:-4px;
+ animation:enter 1s .4s both;
+}
+.intro-sub{
+ color:#9eafa0;
+ animation:enter 1s .9s both;
+}
+.loading{
+ width:170px;height:3px;
+ margin:30px auto;
+ background:#ffffff18;
+ overflow:hidden;
+ border-radius:20px;
+}
+.loading div{
+ height:100%;
+ background:#b9d6a9;
+ animation:load 3s linear both;
+}
+@keyframes load{from{width:0}to{width:100%}}
+@keyframes enter{
+ from{opacity:0;transform:translateY(18px);filter:blur(7px)}
+ to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@keyframes float{
+ to{transform:translate(100px,-80px) scale(1.3)}
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 35px #b9d6a933}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sidebar{
+ position:fixed;
+ inset:0 auto 0 0;
+ width:235px;
+ padding:28px 18px;
+ background:var(--panel);
+ border-right:1px solid var(--border);
+ z-index:50;
+}
+.brand{
+ font-size:28px;
+ font-weight:bold;
+ letter-spacing:-1.5px;
+}
+.brand span{color:var(--accent)}
+.nav{display:grid;gap:7px;margin-top:35px}
+.nav button{
+ text-align:left;
+ background:transparent;
+ color:var(--muted);
+ font-weight:normal;
+}
+.nav button.active{
+ background:var(--panel2);
+ color:var(--accent);
+ font-weight:bold;
+}
+.version{
+ position:absolute;
+ bottom:25px;
+ left:20px;
+ font-size:11px;
+ color:var(--muted);
+}
+main{margin-left:235px;padding:35px;max-width:1500px}
+.topbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:30px;
+}
+.page{display:none}
+.page.active{display:block;animation:enter .45s both}
+.hero{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(135deg,#2c4833,#1c2d23);
+ color:#eaf1e4;
+ padding:30px;
+ border-radius:26px;
+ margin-bottom:22px;
+ animation:pulse 5s infinite;
+}
+.hero-art{
+ position:absolute;
+ right:20px;bottom:0;
+ width:230px;
+ opacity:.65;
+ pointer-events:none;
+}
+.countdown{
+ display:flex;gap:18px;
+ position:relative;z-index:1;
+ margin:25px 0;
+}
+.countdown strong{
+ display:block;
+ font-size:clamp(25px,5vw,48px);
+ font-variant-numeric:tabular-nums;
+ letter-spacing:-2px;
+}
+.countdown small{font-size:10px;color:#b8c8b8}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.card{
+ padding:23px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:20px;
+ margin-bottom:16px;
+ animation:enter .5s both;
+}
+.tile{cursor:pointer;transition:.25s;margin:0}
+.tile:hover{
+ transform:translateY(-5px);
+ border-color:var(--accent);
+}
+.tile h3{margin:12px 0 6px}
+.tile-icon{
+ width:44px;height:44px;
+ display:grid;place-items:center;
+ background:var(--panel2);
+ border-radius:14px;
+ color:var(--accent);
+ font-size:23px;
+}
+.progress{
+ height:8px;
+ background:var(--panel2);
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0;
+}
+.progress div{
+ height:100%;
+ background:var(--accent);
+ transition:width .6s;
+}
+.task{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+}
+.task input{
+ width:19px;height:19px;
+ flex-shrink:0;
+ accent-color:var(--accent);
+}
+.task.done span{
+ text-decoration:line-through;
+ color:var(--muted);
+}
+.item{
+ background:var(--panel2);
+ border-radius:14px;
+ padding:17px;
+ margin-top:10px;
+}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.notice{
+ background:var(--panel2);
+ padding:15px;
+ border-radius:12px;
+ font-size:13px;
+ line-height:1.6;
+}
+#toast{
+ position:fixed;
+ bottom:25px;right:25px;
+ padding:16px 22px;
+ background:var(--accent);
+ color:var(--bg);
+ border-radius:15px;
+ z-index:2000;
+ opacity:0;
+ transform:translateY(20px);
+ transition:.3s;
+ pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+.route{
+ background:linear-gradient(135deg,#263b2c,#192c20);
+ border-radius:24px;
+ padding:25px;
+ color:#d9e9d1;
+ margin-bottom:20px;
+}
+#eta{font-size:36px;letter-spacing:-1.5px;margin:12px 0}
+.route svg{width:100%;height:150px}
+.route-line{
+ stroke-dasharray:8 8;
+ animation:routeMove 1s linear infinite;
+}
+@keyframes routeMove{to{stroke-dashoffset:-32}}
+.address-wrap{position:relative;margin:18px 0}
+.suggestions{
+ display:none;
+ position:absolute;
+ top:100%;left:0;right:0;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:7px;
+ z-index:45;
+ max-height:300px;
+ overflow:auto;
+ box-shadow:0 15px 35px #0006;
+}
+.suggestions.open{
+ display:block;
+ animation:dropdown .2s both;
+}
+@keyframes dropdown{
+ from{opacity:0;transform:translateY(-8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.suggestion{
+ display:block;
+ width:100%;
+ background:transparent;
+ color:var(--text);
+ text-align:left;
+ font-weight:normal;
+ padding:14px;
+}
+.suggestion:hover{background:var(--panel2)}
+.suggestion strong{display:block;margin-bottom:5px}
+.suggestion small{line-height:1.4}
+.search-message{padding:15px;color:var(--muted);font-size:13px}
+.spinner{
+ display:inline-block;
+ width:15px;height:15px;
+ border:2px solid var(--border);
+ border-top-color:var(--accent);
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+ vertical-align:middle;
+ margin-right:8px;
+}
+.address-status{
+ color:var(--accent);
+ font-size:12px;
+ min-height:18px;
+ margin-top:8px;
+}
+.methods{
+ display:flex;
+ gap:6px;
+ background:var(--panel2);
+ padding:5px;
+ border-radius:13px;
+ margin:14px 0;
+}
+.methods button{
+ flex:1;
+ font-size:12px;
+ background:transparent;
+ color:var(--muted);
+ padding:12px 6px;
+}
+.methods button.active{
+ background:var(--panel);
+ color:var(--accent);
+}
+.method-panel{display:none}
+.method-panel.active{display:block;animation:enter .25s both}
+#map{
+ height:320px;
+ border-radius:16px;
+ background:var(--panel2);
+ margin:15px 0;
+ z-index:1;
+}
+.map-tools{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:12px;
+}
+.photo{
+ width:100%;
+ max-height:320px;
+ object-fit:cover;
+ border-radius:15px;
+ margin-top:12px;
+}
+.confetti{
+ position:fixed;
+ top:-15px;
+ width:8px;height:14px;
+ z-index:1500;
+ pointer-events:none;
+ animation:fall 2.5s linear forwards;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(720deg)}
+}
+#arrival{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#14251c;
+ color:#dcebd6;
+ z-index:900;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:25px;
+}
+#arrival.show{display:flex}
+#arrival>div{animation:enter 1.5s both}
+@media(max-width:760px){
+ .sidebar{
+  inset:auto 0 0;
+  width:100%;height:76px;
+  padding:7px;
+  border-right:0;
+  border-top:1px solid var(--border);
+ }
+ .sidebar .brand,.sidebar .side-note,.version{display:none}
+ .nav{display:flex;overflow:auto;margin:0;gap:3px}
+ .nav button{white-space:nowrap;font-size:12px;padding:17px 12px}
+ main{margin:0;padding:20px 16px 100px}
+ .hero{padding:22px}
+ .hero-art{width:150px;opacity:.25}
+ .grid{gap:10px}
+ .card{padding:17px}
+ .countdown{gap:15px}
+ #toast{bottom:90px;right:15px;left:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+body.reduce-motion *,body.reduce-motion *::before{
+ animation-duration:.01ms!important;
+ transition-duration:.01ms!important;
+}
+</style>
+<style>
+#mdAdminEntry{position:fixed;bottom:2px;left:2px;z-index:1100;background:transparent;color:var(--muted);opacity:.28;padding:5px;line-height:0}#mdAdminEntry:hover,#mdAdminEntry:focus-visible{opacity:1}#mdAdminDialog{width:min(540px,94vw);max-height:85vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:24px}#mdAdminDialog::backdrop{background:#0009;backdrop-filter:blur(5px)}#mdBanner{border-left:4px solid var(--accent);white-space:pre-wrap;overflow-wrap:anywhere}#mdBanner[data-type=important]{border-left-color:#e7a66d}#mdMaintenance{position:fixed;inset:0;z-index:1050;background:var(--bg);display:grid;place-items:center;padding:30px;text-align:center}#mdMaintenance[hidden],#mdBanner[hidden],#mdEditor[hidden],#mdLogin[hidden]{display:none}#mdAdminDialog label{display:block;margin-top:12px}#mdAdminDialog .task{display:flex}#mdAdminDialog p{overflow-wrap:anywhere}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+ <div class="glow"></div>
+ <div class="intro-content">
+  <div class="logo">
+   <svg width="45" height="45" viewBox="0 0 48 48" fill="none">
+    <path d="M5 23L24 7L43 23M10 20V42H38V20M19 42V28H29V42"
+     stroke="currentColor" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+  </div>
+  <div class="intro-title">MoveDay.</div>
+  <p class="intro-sub">Every ending is a new beginning.</p>
+  <div class="loading"><div></div></div>
+  <small>Preparing your next chapter</small>
+ </div>
+</div>
+
+<aside class="sidebar">
+ <div class="brand">MoveDay<span>.</span></div>
+ <small class="side-note">Your next chapter</small>
+ <nav class="nav">
+  <button data-page="home" class="active">Overview</button>
+  <button data-page="tasks">Daily missions</button>
+  <button data-page="boxes">Box inventory</button>
+  <button data-page="journey">Home journey</button>
+  <button data-page="room">Room studio</button>
+  <button data-page="journal">Moving journal</button>
+  <button data-page="settings">Settings</button>
+ </nav>
+ <div class="version">V1.2 — Admin Control Center</div>
+</aside>
+
+<main>
+ <header class="topbar">
+  <div>
+   <small id="today"></small>
+   <div id="mode" class="eyebrow" style="margin:6px 0 0"></div>
+  </div>
+  <button class="secondary" onclick="showPage('settings')">Settings</button>
+ </header>
+<div id="mdBanner" class="card" role="status" hidden><div class="eyebrow">ANNOUNCEMENT</div><h3 id="mdBannerTitle"></h3><p id="mdBannerText" style="margin-bottom:0"></p></div><div id="mdUpdateBanner" class="notice" role="status" style="margin-bottom:16px" hidden></div>
+
+ <section id="home" class="page active">
+  <div class="eyebrow">YOUR NEXT CHAPTER</div>
+  <h1 id="greeting">Home is on the horizon.</h1>
+  <p class="muted">A little closer to a fresh start.</p>
+
+  <div class="hero">
+   <div class="eyebrow" style="color:#c2d9b8">THE BIG DAY</div>
+   <h2 id="movingDateLabel">December 11, 2026</h2>
+   <div class="countdown">
+    <div><strong id="days">00</strong><small>DAYS</small></div>
+    <div><strong id="hours">00</strong><small>HOURS</small></div>
+    <div><strong id="minutes">00</strong><small>MINUTES</small></div>
+    <div><strong id="seconds">00</strong><small>SECONDS</small></div>
+   </div>
+   <small id="countdownMessage">Your new beginning awaits.</small>
+   <svg class="hero-art" viewBox="0 0 240 180">
+    <circle cx="180" cy="35" r="25" fill="#d9c99d"/>
+    <path d="M0 150Q60 70 120 140Q180 80 240 140V180H0Z" fill="#58755a"/>
+    <path d="M50 90L120 35L190 90" fill="none" stroke="#eee9d7" stroke-width="8" stroke-linecap="round"/>
+    <path d="M62 85L120 43L178 85V160H62Z" fill="#a9bda0"/>
+    <rect x="109" y="115" width="27" height="45" rx="3" fill="#45644c"/>
+    <rect x="78" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
+    <rect x="145" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
+   </svg>
+  </div>
+
+  <div class="card">
+   <div class="eyebrow">MOVING PROGRESS</div>
+   <h2 id="progressText">0% complete</h2>
+   <div class="progress"><div id="progressBar"></div></div>
+   <small id="progressDetail"></small>
+  </div>
+
+  <div class="grid">
+   <div class="card tile" onclick="showPage('tasks')" tabindex="0" role="button">
+    <div class="tile-icon">✓</div>
+    <h3>Daily missions</h3><small>One step at a time</small>
+   </div>
+   <div class="card tile" onclick="showPage('boxes')" tabindex="0" role="button">
+    <div class="tile-icon">□</div>
+    <h3>Box inventory</h3><small id="boxSummary">0 boxes</small>
+   </div>
+   <div class="card tile" onclick="showPage('journey')" tabindex="0" role="button">
+    <div class="tile-icon">↗</div>
+    <h3>Home journey</h3><small id="journeySummary">Plan your route</small>
+   </div>
+   <div class="card tile" onclick="showPage('room')" tabindex="0" role="button">
+    <div class="tile-icon">⌂</div>
+    <h3>Room studio</h3><small>Make it yours</small>
+   </div>
+   <div class="card tile" onclick="showPage('journal')" tabindex="0" role="button">
+    <div class="tile-icon">✎</div>
+    <h3>Moving journal</h3><small>Remember this chapter</small>
+   </div>
+   <div class="card tile" onclick="showPage('tasks');$('taskFilter').value='Essentials';renderTasks()" tabindex="0" role="button">
+    <div class="tile-icon">☆</div>
+    <h3>Essentials</h3><small>Keep important things close</small>
+   </div>
+  </div>
+ </section>
+
+ <section id="tasks" class="page">
+  <div class="eyebrow">YOUR MOVING PLAN</div>
+  <h1>Daily missions.</h1>
+  <p class="muted">Small steps make a big difference.</p>
+  <div class="card">
+   <select id="taskFilter" onchange="renderTasks()">
+    <option>All tasks</option>
+    <option>Preparation</option>
+    <option>Moving day</option>
+    <option>Essentials</option>
+    <option>Settling in</option>
+   </select>
+   <div id="taskList"></div>
+  </div>
+  <div class="card">
+   <h3>Add a mission</h3>
+   <input id="newTask" placeholder="What needs to be done?">
+   <select id="newCategory">
+    <option>Preparation</option>
+    <option>Moving day</option>
+    <option>Essentials</option>
+    <option>Settling in</option>
+   </select>
+   <button onclick="addTask()">Add mission</button>
+  </div>
+ </section>
+
+ <section id="boxes" class="page">
+  <div class="eyebrow">PACKING COMMAND CENTER</div>
+  <h1>Box inventory.</h1>
+  <div class="card">
+   <h3>Create a box</h3>
+   <input id="boxName" placeholder="Box name">
+   <input id="boxRoom" placeholder="Destination room">
+   <textarea id="boxItems" placeholder="What's inside?"></textarea>
+   <button onclick="addBox()">Create box</button>
+  </div>
+  <div class="card">
+   <input id="boxSearch" placeholder="Search boxes or belongings..." oninput="renderBoxes()">
+   <div id="boxList"></div>
+  </div>
+ </section>
+
+ <section id="journey" class="page">
+  <div class="eyebrow">THE ROAD HOME</div>
+  <h1>Your home journey.</h1>
+
+  <div class="route">
+   <svg viewBox="0 0 340 150">
+    <path d="M0 40H340M0 110H340M80 0V150M250 0V150"
+     stroke="#ffffff0d" stroke-width="18"/>
+    <path class="route-line" d="M35 115H110V70H240V35H300"
+     stroke="#b9d6a9" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="35" cy="115" r="10" fill="#b9d6a9"/>
+    <circle cx="300" cy="35" r="23" fill="#b9d6a9"/>
+    <path d="M287 35L300 24L313 35M291 33V47H309V33"
+     stroke="#263b2c" stroke-width="2.5" fill="none"/>
+   </svg>
+   <small>YOUR NEW HOUSE IS</small>
+   <h2 id="eta">Ready when you are.</h2>
+   <p id="distance">Select your homes to begin.</p>
+   <small>Illustrative journey graphic</small>
+  </div>
+
+  <div class="card">
+   <div class="eyebrow">SMART LOCATION</div>
+   <h2>Find your homes.</h2>
+   <p class="muted">No API key required.</p>
+
+   <div class="notice">
+    Your saved addresses stay in this browser. Address searches, map
+    requests and route calculations send relevant information to
+    external mapping services. Use a private device.
+   </div>
+
+   <label class="task">
+    <input type="checkbox" id="routeConsent">
+    <span>Allow external map and location requests.</span>
+   </label>
+
+   <label>Select which home to configure</label>
+   <select id="addressTarget" onchange="changeTarget()">
+    <option value="old">Current home</option>
+    <option value="new">New home</option>
+   </select>
+
+   <div class="methods">
+    <button class="active" data-method="search">Search</button>
+    <button data-method="manual">Manual</button>
+    <button data-method="link">Maps link</button>
+    <button data-method="pin">Map pin</button>
+   </div>
+
+   <div id="method-search" class="method-panel active">
+    <div class="address-wrap">
+     <label>Search address</label>
+     <input id="addressSearch"
+      placeholder="Start typing your address..."
+      autocomplete="off" spellcheck="false">
+     <div id="suggestions" class="suggestions"></div>
+    </div>
+    <small>Type at least four characters. Add the city if necessary.</small>
+   </div>
+
+   <div id="method-manual" class="method-panel">
+    <label>Street address</label>
+    <input id="street" placeholder="Street number and street name">
+    <label>City</label>
+    <input id="city" placeholder="City">
+    <div class="grid">
+     <div>
+      <label>State</label>
+      <input id="state" placeholder="GA">
+     </div>
+     <div>
+      <label>ZIP code</label>
+      <input id="zip" placeholder="ZIP code" inputmode="numeric">
+     </div>
+    </div>
+    <div class="notice" id="formattedAddress">Your formatted address appears here.</div>
+    <button style="margin-top:12px" onclick="manualSearch()">Find matching addresses</button>
+    <div id="manualResults"></div>
+   </div>
+
+   <div id="method-link" class="method-panel">
+    <label>Google Maps link</label>
+    <input id="mapsLink" placeholder="Paste a full Google Maps location URL">
+    <p class="muted">Supports full URLs containing explicit destination coordinates. Shortened links and map-view-only links are not supported.</p>
+    <div class="row">
+     <button onclick="importMapLink()">Import location</button>
+     <button class="secondary" onclick="window.open('https://maps.google.com','_blank','noopener,noreferrer')">Open Maps</button>
+    </div>
+   </div>
+
+   <div id="method-pin" class="method-panel">
+    <p class="muted">Zoom in and tap the correct location on the map.</p>
+    <div class="map-tools">
+     <button class="secondary" onclick="initializeMap()">Load map</button>
+     <button class="secondary" onclick="centerMap()">Center on my location</button>
+    </div>
+    <div id="map"></div>
+    <small id="pinStatus">No location selected.</small>
+    <div style="margin-top:12px">
+     <button onclick="saveMapPin()">Use selected pin</button>
+    </div>
+   </div>
+
+   <div class="address-status" id="selectionStatus"></div>
+  </div>
+
+  <div class="card">
+   <h3>Saved homes</h3>
+   <small>CURRENT HOME</small>
+   <p id="savedOld">Not configured</p>
+   <small>NEW HOME</small>
+   <p id="savedNew">Not configured</p>
+   <button class="secondary" onclick="clearHomes()">Clear saved homes</button>
+  </div>
+
+  <div class="card">
+   <h3>Calculate your journey</h3>
+   <div class="row">
+    <button id="calculateBtn" onclick="calculateRoute(false)">Calculate journey</button>
+    <button id="locationBtn" class="secondary" onclick="calculateRoute(true)">Use current location</button>
+   </div>
+   <p id="routeStatus" class="muted" style="margin-top:15px" role="status"></p>
+   <button class="secondary" onclick="openNavigation()">Open Google Maps</button>
+  </div>
+
+  <div class="card">
+   <h3>Welcome home</h3>
+   <p class="muted">Celebrate your arrival when you get there.</p>
+   <button onclick="arrive()">I've arrived!</button>
+  </div>
+ </section>
+
+ <section id="room" class="page">
+  <div class="eyebrow">MAKE IT YOURS</div>
+  <h1>Room studio.</h1>
+  <div class="card">
+   <h3>My new bedroom</h3>
+   <input type="file" accept="image/*" onchange="savePhoto(this)">
+   <img id="roomPhoto" class="photo" hidden alt="Room reference">
+   <textarea id="roomNotes" placeholder="Furniture layout, desk setup, lighting, decorations..."></textarea>
+   <button onclick="saveRoom()">Save room plan</button>
+  </div>
+ </section>
+
+ <section id="journal" class="page">
+  <div class="eyebrow">MEMORIES IN THE MAKING</div>
+  <h1>Moving journal.</h1>
+  <div class="card">
+   <h3>Record a moment</h3>
+   <textarea id="journalText" placeholder="How are you feeling about the move?"></textarea>
+   <button onclick="addJournal()">Save memory</button>
+  </div>
+  <div id="journalList"></div>
+ </section>
+
+ <section id="settings" class="page">
+  <div class="eyebrow">YOUR EXPERIENCE</div>
+  <h1>Settings.</h1>
+  <div class="card">
+   <h3>Maps & Location</h3>
+   <p class="muted">No API key is needed. MoveDay uses public mapping services.</p>
+   <div class="notice">
+    Address search: Photon<br>
+    Map display: Leaflet and OpenStreetMap<br>
+    Driving estimates: OSRM<br><br>
+    Public services may have availability and usage limitations.
+   </div>
+  </div>
+  <div class="card">
+   <h3>Personalization</h3>
+   <label>Moving date</label>
+   <input type="date" id="dateSetting">
+   <label>Appearance</label>
+   <select id="themeSetting">
+    <option value="dark">Forest dark</option>
+    <option value="light">Warm light</option>
+   </select>
+   <label class="task">
+    <input type="checkbox" id="motionSetting">
+    <span>Reduce animations</span>
+   </label>
+   <button onclick="saveSettings()">Save settings</button>
+  </div>
+  <div class="card">
+   <h3>App experience</h3>
+   <button onclick="playIntro()">Replay startup</button>
+  </div>
+  <div class="card">
+   <h3>Your data</h3>
+   <p class="muted">Backups contain private moving information. Keep them private.</p>
+   <div class="row">
+    <button onclick="exportData()">Export backup</button>
+    <button class="secondary" onclick="$('importFile').click()">Import backup</button>
+    <button class="danger" onclick="resetData()">Reset app</button>
+   </div>
+   <input type="file" id="importFile" accept=".json" hidden onchange="importData(this)" style="display:none">
+  </div>
+ </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<div id="arrival">
+ <div>
+  <svg width="110" height="110" viewBox="0 0 48 48" fill="none">
+   <path d="M5 23L24 7L43 23M10 20V42H38V20M19 42V28H29V42"
+    stroke="#b9d6a9" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <h1 style="font-size:55px">Welcome home.</h1>
+  <p>Your next chapter starts here.</p>
+  <button onclick="$('arrival').classList.remove('show');showPage('tasks');$('taskFilter').value='Settling in';renderTasks()">Begin settling in</button>
+ </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='moveday-v1';
+
+function defaults(){
+ const tasks=[
+  ['Organize personal belongings','Preparation'],
+  ['Pack decorations','Preparation'],
+  ['Pack clothes','Preparation'],
+  ['Organize electronics and cables','Preparation'],
+  ['Label every box','Preparation'],
+  ['Plan your new bedroom','Preparation'],
+  ['Charge your devices','Essentials'],
+  ['Pack toiletries','Essentials'],
+  ['Pack a change of clothes','Essentials'],
+  ['Keep chargers accessible','Essentials'],
+  ['Check for forgotten belongings','Moving day'],
+  ['Check all moving boxes','Moving day'],
+  ['Final room walkthrough','Moving day'],
+  ['Unpack essentials','Settling in'],
+  ['Set up your bed','Settling in'],
+  ['Organize your desk','Settling in'],
+  ['Connect to Wi-Fi','Settling in'],
+  ['Decorate your new room','Settling in']
+ ];
+ return {
+  date:'2026-12-11',
+  theme:'dark',
+  reduceMotion:false,
+  arrived:false,
+  tasks:tasks.map((t,i)=>({
+   id:i,title:t[0],category:t[1],done:false
+  })),
+  boxes:[],
+  oldAddress:'',
+  newAddress:'',
+  oldCoords:null,
+  newCoords:null,
+  roomNotes:'',
+  roomPhoto:'',
+  journal:[]
+ };
+}
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  return saved?{...defaults(),...saved}:defaults();
+ }catch{return defaults()}
+}
+
+let data=load();
+let toastTimer,introTimer,searchTimer,searchController;
+let searchRevision=0;
+let routeRevision=0;
+let routeBusy=false;
+let map=null;
+let marker=null;
+let mapPin=null;
+let mapTiles=null;
+let activeMethod='search';
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  return true;
+ }catch{
+  notify('Storage unavailable or full. Export a backup.');
+  return false;
+ }
+}
+
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);
+}
+
+function showPage(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(page).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+ });
+ cancelSearch();
+ window.scrollTo(0,0);
+ refresh();
+ if(page==='journey'&&map){
+  setTimeout(()=>map.invalidateSize(),200);
+ }
+}
+
+document.querySelectorAll('.nav button').forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
+
+document.querySelectorAll('.tile').forEach(t=>{
+ t.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();t.click();
+  }
+ });
+});
+
+function playIntro(){
+ clearTimeout(introTimer);
+ const intro=$('intro');
+ intro.classList.remove('hide');
+ const content=intro.querySelector('.intro-content');
+ content.replaceWith(content.cloneNode(true));
+ introTimer=setTimeout(()=>{
+  intro.classList.add('hide');
+ },data.reduceMotion?100:3400);
+}
+
+function tick(){
+ const now=new Date();
+ const target=new Date(data.date+'T00:00:00');
+ const remaining=Math.max(0,target-now);
+
+ const values=[
+  Math.floor(remaining/86400000),
+  Math.floor(remaining/3600000)%24,
+  Math.floor(remaining/60000)%60,
+  Math.floor(remaining/1000)%60
+ ];
+
+ ['days','hours','minutes','seconds'].forEach((id,i)=>{
+  $(id).textContent=String(values[i]).padStart(2,'0');
+ });
+
+ $('today').textContent=now.toLocaleDateString(undefined,{
+  weekday:'long',month:'long',day:'numeric'
+ });
+
+ $('movingDateLabel').textContent=target.toLocaleDateString(undefined,{
+  month:'long',day:'numeric',year:'numeric'
+ });
+
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const daysLeft=Math.round((target-today)/86400000);
+
+ let mode='PREPARATION MODE';
+ let greeting='Home is on the horizon.';
+ let message='Your new beginning awaits.';
+
+ if(daysLeft===1){
+  mode='FINAL COUNTDOWN';
+  greeting='Tomorrow, everything changes.';
+ }else if(daysLeft===0){
+  mode='MOVING DAY MODE';
+  greeting="It's moving day!";
+  message='Today is the big day.';
+ }else if(daysLeft<0){
+  mode='SETTLING IN';
+  greeting='A new chapter begins.';
+  message='Your moving date has passed.';
+ }
+
+ if(data.arrived){
+  mode='WELCOME HOME';
+  greeting='Welcome to your new home.';
+  message='Make your new space yours.';
+ }
+
+ $('mode').textContent=mode;
+ $('greeting').textContent=greeting;
+ $('countdownMessage').textContent=message;
+}
+
+function renderProgress(){
+ const done=data.tasks.filter(t=>t.done).length;
+ const percent=data.tasks.length?
+  Math.round(done/data.tasks.length*100):0;
+ $('progressText').textContent=percent+'% complete';
+ $('progressBar').style.width=percent+'%';
+ $('progressDetail').textContent=
+  done+' of '+data.tasks.length+' missions completed';
+ $('boxSummary').textContent=data.boxes.length+' boxes tracked';
+}
+
+function renderTasks(){
+ const list=$('taskList');
+ list.replaceChildren();
+ const filter=$('taskFilter').value;
+
+ data.tasks.filter(t=>
+  filter==='All tasks'||t.category===filter
+ ).forEach(t=>{
+  const row=document.createElement('label');
+  row.className='task'+(t.done?' done':'');
+  const check=document.createElement('input');
+  check.type='checkbox';
+  check.checked=t.done;
+  const title=document.createElement('span');
+  title.textContent=t.title;
+
+  check.onchange=()=>{
+   t.done=check.checked;
+   save();renderTasks();renderProgress();
+   if(t.done){
+    notify('Mission completed!');
+    if(data.tasks.every(x=>x.done))celebrate();
+   }
+  };
+
+  row.append(check,title);
+  list.append(row);
+ });
+}
+
+function addTask(){
+ const title=$('newTask').value.trim();
+ if(!title)return notify('Enter a mission first.');
+
+ data.tasks.push({
+  id:Date.now(),title,
+  category:$('newCategory').value,done:false
+ });
+
+ $('newTask').value='';
+ save();refresh();notify('Mission added.');
+}
+
+function addBox(){
+ const name=$('boxName').value.trim();
+ if(!name)return notify('Give your box a name.');
+
+ data.boxes.push({
+  id:Date.now(),name,
+  room:$('boxRoom').value,
+  items:$('boxItems').value,
+  status:'Not packed'
+ });
+
+ ['boxName','boxRoom','boxItems'].forEach(id=>$(id).value='');
+ save();refresh();notify('Box added.');
+}
+
+function renderBoxes(){
+ const list=$('boxList');
+ list.replaceChildren();
+ const query=$('boxSearch').value.toLowerCase();
+
+ const boxes=data.boxes.filter(b=>
+  [b.name,b.room,b.items].join(' ').toLowerCase().includes(query)
+ );
+
+ if(!boxes.length)list.textContent='No matching boxes yet.';
+
+ boxes.forEach(b=>{
+  const card=document.createElement('div');
+  card.className='item';
+
+  const title=document.createElement('h3');
+  title.textContent=b.name;
+
+  const room=document.createElement('small');
+  room.textContent=b.room||'No room assigned';
+
+  const items=document.createElement('p');
+  items.textContent=b.items||'No items recorded';
+
+  const status=document.createElement('select');
+
+  ['Not packed','Packed','In transit','Arrived','Unpacked'].forEach(s=>{
+   status.add(new Option(s,s));
+  });
+
+  status.value=b.status;
+  status.onchange=()=>{
+   b.status=status.value;
+   save();notify('Box status updated.');
+  };
+
+  const remove=document.createElement('button');
+  remove.className='secondary';
+  remove.textContent='Remove box';
+
+  remove.onclick=()=>{
+   if(confirm('Remove this box?')){
+    data.boxes=data.boxes.filter(x=>x.id!==b.id);
+    save();refresh();
+   }
+  };
+
+  card.append(title,room,items,status,remove);
+  list.append(card);
+ });
+}
+
+/* SMART LOCATION SYSTEM */
+
+function consent(){
+ if(!$('routeConsent').checked){
+  notify('Allow external map requests first.');
+  return false;
+ }
+ return true;
+}
+
+function validCoords(c){
+ return Array.isArray(c)&&c.length===2&&
+  c.every(Number.isFinite)&&
+  Math.abs(c[0])<=180&&Math.abs(c[1])<=90;
+}
+
+function target(){
+ return $('addressTarget').value;
+}
+
+function cancelSearch(){
+ clearTimeout(searchTimer);
+ searchController?.abort();
+ searchRevision++;
+ $('suggestions').classList.remove('open');
+ $('manualResults').replaceChildren();
+}
+
+function resetRoute(){
+ routeRevision++;
+ $('eta').textContent='Ready when you are.';
+ $('distance').textContent='Calculate your journey.';
+ $('journeySummary').textContent='Plan your route';
+ $('routeStatus').textContent='';
+}
+
+function changeTarget(){
+ cancelSearch();
+ mapPin=null;
+ if(marker&&map){map.removeLayer(marker);marker=null}
+ $('pinStatus').textContent='No location selected.';
+ $('addressSearch').value=data[target()+'Address']||'';
+ $('selectionStatus').textContent='';
+}
+
+document.querySelectorAll('[data-method]').forEach(b=>{
+ b.onclick=()=>{
+  cancelSearch();
+  activeMethod=b.dataset.method;
+
+  document.querySelectorAll('[data-method]').forEach(x=>{
+   x.classList.toggle('active',x===b);
+  });
+
+  document.querySelectorAll('.method-panel').forEach(p=>{
+   p.classList.remove('active');
+  });
+
+  $('method-'+activeMethod).classList.add('active');
+
+  if(activeMethod==='pin'&&map){
+   setTimeout(()=>map.invalidateSize(),200);
+  }
+ };
+});
+
+$('routeConsent').addEventListener('change',()=>{
+ if(!$('routeConsent').checked){
+  cancelSearch();
+  resetRoute();
+  if(map&&mapTiles){
+   map.removeLayer(mapTiles);
+   mapTiles=null;
+  }
+ }
+});
+
+function saveLocation(type,label,coords){
+ if(!validCoords(coords)){
+  return notify('Invalid location coordinates.');
+ }
+
+ data[type+'Address']=label;
+ data[type+'Coords']=coords;
+ save();
+ cancelSearch();
+ resetRoute();
+ renderHomes();
+
+ $('addressSearch').value=label;
+ $('selectionStatus').textContent=
+  (type==='old'?'Current home':'New home')+' location saved.';
+
+ notify('Location saved.');
+}
+
+function renderHomes(){
+ ['old','new'].forEach(type=>{
+  const label=data[type+'Address'];
+  const coords=data[type+'Coords'];
+
+  $(type==='old'?'savedOld':'savedNew').textContent=
+   label?
+   label+(validCoords(coords)?' — Selected':' — Select a matching location'):
+   'Not configured';
+ });
+}
+
+function clearHomes(){
+ if(!confirm('Clear both saved home locations?'))return;
+
+ data.oldAddress='';
+ data.newAddress='';
+ data.oldCoords=null;
+ data.newCoords=null;
+ save();
+ resetRoute();
+ changeTarget();
+ renderHomes();
+}
+
+function formatFeature(feature){
+ const p=feature.properties||{};
+ const street=[p.housenumber,p.street].filter(Boolean).join(' ');
+ const title=street||p.name||p.city||'Location';
+ const parts=[
+  p.city||p.town||p.village||p.district,
+  p.state,
+  p.postcode,
+  p.country
+ ].filter(Boolean);
+
+ return {
+  title,
+  subtitle:[...new Set(parts)].join(', '),
+  label:[title,...new Set(parts)].join(', '),
+  coords:feature.geometry?.coordinates
+ };
+}
+
+async function searchPhoton(query,signal){
+ const url=new URL('https://photon.komoot.io/api/');
+ url.searchParams.set('q',query);
+ url.searchParams.set('limit','6');
+ url.searchParams.set('lang','en');
+
+ const response=await fetch(url,{signal});
+
+ if(response.status===429){
+  throw Error('Search limit reached. Try again later.');
+ }
+
+ if(!response.ok){
+  throw Error('Address search is temporarily unavailable.');
+ }
+
+ const result=await response.json();
+
+ return (result.features||[])
+  .map(formatFeature)
+  .filter(x=>validCoords(x.coords));
+}
+
+function showSearchMessage(container,message,loading=false){
+ container.replaceChildren();
+ const div=document.createElement('div');
+ div.className='search-message';
+
+ if(loading){
+  const spinner=document.createElement('span');
+  spinner.className='spinner';
+  div.append(spinner);
+ }
+
+ div.append(document.createTextNode(message));
+ container.append(div);
+}
+
+function renderSuggestions(container,results,type){
+ container.replaceChildren();
+
+ if(!results.length){
+  showSearchMessage(
+   container,
+   'No matches found. Add the city or try Map pin.'
+  );
+  return;
+ }
+
+ results.forEach(result=>{
+  const button=document.createElement('button');
+  button.className='suggestion';
+
+  const title=document.createElement('strong');
+  title.textContent=result.title;
+
+  const subtitle=document.createElement('small');
+  subtitle.textContent=result.subtitle;
+
+  button.append(title,subtitle);
+
+  button.onclick=()=>{
+   saveLocation(type,result.label,result.coords);
+  };
+
+  container.append(button);
+ });
+}
+
+async function runSearch(query,container,type){
+ if(!consent())return;
+
+ searchController?.abort();
+ searchController=new AbortController();
+
+ const revision=++searchRevision;
+ const controller=searchController;
+
+ showSearchMessage(container,'Finding addresses...',true);
+
+ try{
+  const results=await searchPhoton(query,controller.signal);
+
+  if(revision!==searchRevision||!$('routeConsent').checked)return;
+
+  renderSuggestions(container,results,type);
+
+ }catch(error){
+  if(error.name==='AbortError'||revision!==searchRevision)return;
+
+  showSearchMessage(
+   container,
+   error.message+' Try manual entry or Map pin.'
+  );
+ }
+}
+
+$('addressSearch').addEventListener('input',()=>{
+ cancelSearch();
+
+ const query=$('addressSearch').value.trim();
+
+ if(query.length<4)return;
+ if(!consent())return;
+
+ const type=target();
+
+ $('suggestions').classList.add('open');
+ showSearchMessage($('suggestions'),'Searching...',true);
+
+ searchTimer=setTimeout(()=>{
+  runSearch(query,$('suggestions'),type);
+ },900);
+});
+
+$('addressSearch').addEventListener('keydown',e=>{
+ if(e.key==='Escape')cancelSearch();
+
+ if(e.key==='Enter'){
+  e.preventDefault();
+  const first=$('suggestions').querySelector('.suggestion');
+  if(first)first.click();
+ }
+});
+
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.address-wrap')){
+  $('suggestions').classList.remove('open');
+ }
+});
+
+function formatted(){
+ return [
+  $('street').value.trim(),
+  $('city').value.trim(),
+  [$('state').value.trim(),$('zip').value.trim()]
+   .filter(Boolean).join(' ')
+ ].filter(Boolean).join(', ');
+}
+
+['street','city','state','zip'].forEach(id=>{
+ $(id).addEventListener('input',()=>{
+  $('formattedAddress').textContent=
+   formatted()||'Your formatted address appears here.';
+ });
+});
+
+function manualSearch(){
+ if(!$('street').value.trim()||!$('city').value.trim()){
+  return notify('Enter the street and city.');
+ }
+
+ cancelSearch();
+
+ runSearch(formatted(),$('manualResults'),target());
+}
+
+function importMapLink(){
+ const value=$('mapsLink').value.trim();
+
+ try{
+  const url=new URL(value);
+
+  if(url.protocol!=='https:'||
+     !['www.google.com','google.com','maps.google.com'].includes(url.hostname)){
+   throw Error('Use a full Google Maps URL.');
+  }
+
+  const decoded=decodeURIComponent(url.href);
+
+  let match=decoded.match(
+   /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/
+  );
+
+  if(!match){
+   const query=url.searchParams.get('query')||
+    url.searchParams.get('q')||'';
+
+   match=query.match(
+    /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/
+   );
+  }
+
+  if(!match){
+   throw Error('No explicit destination coordinates found. Try Map pin.');
+  }
+
+  const coords=[Number(match[2]),Number(match[1])];
+
+  if(!validCoords(coords))throw Error('Invalid coordinates.');
+
+  if(!confirm('Save these coordinates? Verify the location on the map before calculating your journey.'))return;
+
+  saveLocation(
+   target(),
+   'Imported location ('+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+')',
+   coords
+  );
+
+ }catch(error){notify(error.message)}
+}
+
+function initializeMap(){
+ if(!consent())return false;
+
+ if(typeof L==='undefined'){
+  notify('Map library could not load.');
+  return false;
+ }
+
+ if(!map){
+  const coords=data[target()+'Coords'];
+
+  map=L.map('map').setView(
+   validCoords(coords)?[coords[1],coords[0]]:[39.5,-98.35],
+   validCoords(coords)?16:4
+  );
+
+  map.on('click',e=>{
+   if(!$('routeConsent').checked)return;
+
+   mapPin=[e.latlng.lng,e.latlng.lat];
+
+   if(marker)map.removeLayer(marker);
+
+   marker=L.marker(e.latlng).addTo(map);
+
+   $('pinStatus').textContent='Pin selected. Confirm to save.';
+  });
+ }
+
+ if(!mapTiles){
+  mapTiles=L.tileLayer(
+   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+   {
+    maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors'
+   }
+  ).addTo(map);
+ }
+
+ setTimeout(()=>map.invalidateSize(),200);
+ return true;
+}
+
+function currentLocation(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){
+   return reject(Error('Location is unavailable.'));
+  }
+
+  navigator.geolocation.getCurrentPosition(
+   p=>resolve([p.coords.longitude,p.coords.latitude]),
+   ()=>reject(Error('Location permission denied or unavailable.')),
+   {
+    enableHighAccuracy:false,
+    timeout:15000,
+    maximumAge:0
+   }
+  );
+ });
+}
+
+async function centerMap(){
+ if(!initializeMap())return;
+
+ try{
+  const coords=await currentLocation();
+
+  if(!$('routeConsent').checked)return;
+
+  map.setView([coords[1],coords[0]],16);
+
+ }catch(error){notify(error.message)}
+}
+
+function saveMapPin(){
+ if(!consent())return;
+
+ if(!validCoords(mapPin)){
+  return notify('Tap a location on the map first.');
+ }
+
+ saveLocation(
+  target(),
+  'Selected map location ('+
+   mapPin[1].toFixed(5)+', '+mapPin[0].toFixed(5)+')',
+  [...mapPin]
+ );
+}
+
+/* JOURNEY CALCULATION */
+
+async function calculateRoute(useLocation){
+ if(routeBusy||!consent())return;
+
+ if(!validCoords(data.newCoords)){
+  return notify('Select your new home location first.');
+ }
+
+ if(!useLocation&&!validCoords(data.oldCoords)){
+  return notify('Select your current home location first.');
+ }
+
+ routeBusy=true;
+ const revision=++routeRevision;
+
+ $('calculateBtn').disabled=true;
+ $('locationBtn').disabled=true;
+ $('routeStatus').textContent='Calculating your journey...';
+
+ try{
+  const start=useLocation?
+   await currentLocation():[...data.oldCoords];
+
+  if(revision!==routeRevision||!$('routeConsent').checked)return;
+
+  const end=[...data.newCoords];
+
+  const url='https://router.project-osrm.org/route/v1/driving/'+
+   start.join(',')+';'+end.join(',')+'?overview=false';
+
+  const response=await fetch(url);
+
+  if(!response.ok){
+   throw Error('Routing service temporarily unavailable.');
+  }
+
+  const result=await response.json();
+
+  if(revision!==routeRevision||!$('routeConsent').checked)return;
+
+  if(!result.routes?.length){
+   throw Error('No driving route found. Check your selected locations.');
+  }
+
+  const route=result.routes[0];
+  const mins=Math.max(1,Math.round(route.duration/60));
+  const miles=(route.distance/1609.344).toFixed(1);
+  const eta=new Date(Date.now()+route.duration*1000);
+
+  $('eta').textContent=mins+' minutes away!';
+
+  $('distance').textContent=
+   miles+' miles · Estimated arrival '+
+   eta.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+  $('journeySummary').textContent=mins+' minutes away';
+
+  $('routeStatus').textContent=
+   'Estimated driving time without live traffic. Recalculate to update.';
+
+  notify('Journey calculated.');
+
+ }catch(error){
+  if(revision!==routeRevision)return;
+
+  $('eta').textContent='Journey unavailable';
+  $('distance').textContent='Try again or open Google Maps.';
+  $('routeStatus').textContent=error.message;
+
+ }finally{
+  routeBusy=false;
+  $('calculateBtn').disabled=false;
+  $('locationBtn').disabled=false;
+ }
+}
+
+function openNavigation(){
+ if(!validCoords(data.newCoords)){
+  return notify('Select your new home first.');
+ }
+
+ if(!confirm('Share your selected destination with Google Maps?'))return;
+
+ const destination=data.newCoords[1]+','+data.newCoords[0];
+
+ window.open(
+  'https://www.google.com/maps/dir/?api=1&destination='+
+  encodeURIComponent(destination)+'&travelmode=driving',
+  '_blank','noopener,noreferrer'
+ );
+}
+
+/* ROOM AND JOURNAL */
+
+function arrive(){
+ data.arrived=true;
+ save();tick();
+ $('arrival').classList.add('show');
+ celebrate();
+}
+
+function saveRoom(){
+ data.roomNotes=$('roomNotes').value;
+ if(save())notify('Room plan saved.');
+}
+
+function savePhoto(input){
+ const file=input.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('image/')){
+  return notify('Select an image.');
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  const img=new Image();
+
+  img.onload=()=>{
+   const scale=Math.min(1,1000/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');
+
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+
+   canvas.getContext('2d').drawImage(
+    img,0,0,canvas.width,canvas.height
+   );
+
+   data.roomPhoto=canvas.toDataURL('image/jpeg',.75);
+   $('roomPhoto').src=data.roomPhoto;
+   $('roomPhoto').hidden=false;
+
+   if(save())notify('Room photo saved.');
+  };
+
+  img.onerror=()=>notify('Unable to open this image.');
+  img.src=reader.result;
+ };
+
+ reader.readAsDataURL(file);
+}
+
+function addJournal(){
+ const text=$('journalText').value.trim();
+ if(!text)return notify('Write something first.');
+
+ data.journal.unshift({
+  text,date:new Date().toISOString()
+ });
+
+ $('journalText').value='';
+ save();renderJournal();notify('Memory saved.');
+}
+
+function renderJournal(){
+ const list=$('journalList');
+ list.replaceChildren();
+
+ data.journal.forEach(entry=>{
+  const card=document.createElement('div');
+  card.className='card';
+
+  const date=document.createElement('small');
+  date.textContent=new Date(entry.date).toLocaleString();
+
+  const text=document.createElement('p');
+  text.style.whiteSpace='pre-wrap';
+  text.style.overflowWrap='anywhere';
+  text.style.marginTop='12px';
+  text.textContent=entry.text;
+
+  card.append(date,text);
+  list.append(card);
+ });
+}
+
+/* SETTINGS */
+
+function applyTheme(){
+ document.body.classList.toggle('light',data.theme==='light');
+ document.body.classList.toggle('reduce-motion',data.reduceMotion);
+}
+
+function saveSettings(){
+ if(!$('dateSetting').value)return notify('Choose a moving date.');
+
+ data.date=$('dateSetting').value;
+ data.theme=$('themeSetting').value;
+ data.reduceMotion=$('motionSetting').checked;
+
+ applyTheme();save();tick();notify('Settings saved.');
+}
+
+function celebrate(){
+ if(data.reduceMotion||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
+ for(let i=0;i<65;i++){
+  const particle=document.createElement('div');
+
+  particle.className='confetti';
+  particle.style.left=Math.random()*100+'vw';
+  particle.style.background=[
+   '#b9d6a9','#e8d5a5','#ffffff','#6d9a7c'
+  ][i%4];
+
+  particle.style.animationDelay=Math.random()*.7+'s';
+
+  document.body.append(particle);
+  setTimeout(()=>particle.remove(),3500);
+ }
+}
+
+function exportData(){
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+
+ link.href=url;
+ link.download='MoveDay-backup.json';
+ link.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function importData(input){
+ try{
+  const imported=JSON.parse(await input.files[0].text());
+
+  if(!Array.isArray(imported.tasks)||
+     !Array.isArray(imported.boxes)||
+     !Array.isArray(imported.journal)||
+     !/^\d{4}-\d{2}-\d{2}$/.test(imported.date)||
+     !Number.isFinite(new Date(imported.date+'T00:00:00').getTime())){
+   throw Error('Invalid backup');
+  }
+
+  if(!confirm('Replace your current MoveDay data?'))return;
+
+  data={...defaults(),...imported};
+
+  if(!validCoords(data.oldCoords))data.oldCoords=null;
+  if(!validCoords(data.newCoords))data.newCoords=null;
+
+  if(save())location.reload();
+
+ }catch{notify('Unable to import this backup.')}
+
+ input.value='';
+}
+
+function resetData(){
+ if(confirm('Permanently clear all MoveDay data on this device?')){
+  localStorage.removeItem(KEY);
+  localStorage.removeItem('moveday-geoapify-key');
+  location.reload();
+ }
+}
+
+function refresh(){
+ renderProgress();
+ renderTasks();
+ renderBoxes();
+ renderJournal();
+ renderHomes();
+ tick();
+}
+
+$('roomNotes').value=data.roomNotes;
+$('dateSetting').value=data.date;
+$('themeSetting').value=data.theme;
+$('motionSetting').checked=data.reduceMotion;
+$('addressSearch').value=data.oldAddress;
+
+if(data.roomPhoto){
+ $('roomPhoto').src=data.roomPhoto;
+ $('roomPhoto').hidden=false;
+}
+
+applyTheme();
+refresh();
+playIntro();
+setInterval(tick,1000);
+</script>
+<button id="mdAdminEntry" aria-label="Administration" title="Administration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11L12 3l9 8M5 10v11h14V10M10 21v-7h4v7"/></svg></button>
+<div id="mdMaintenance" hidden><div><div class="eyebrow">MOVEDAY</div><h1>Under maintenance.</h1><p id="mdMaintenanceText"></p><button id="mdRetry" class="secondary">Check again</button></div></div>
+<dialog id="mdAdminDialog"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Admin control center</h2><button id="mdClose" class="secondary">Close</button></div>
+<form id="mdLogin"><label for="mdPin">Admin PIN</label><input id="mdPin" type="password" inputmode="numeric" autocomplete="off" required><button>Unlock</button><p id="mdLoginStatus" role="status"></p></form>
+<div id="mdEditor" hidden><p class="muted">Changes are drafts until you commit the exported JSON to GitHub.</p><p id="mdFetchStatus" role="status"></p><button id="mdLoad" class="secondary">Load published settings</button>
+<h3 style="margin-top:20px">Announcement</h3><label class="task"><input type="checkbox" id="mdActive">Show announcement</label><label>Title<input id="mdTitle" maxlength="100"></label><label>Message<textarea id="mdMessage" maxlength="2000"></textarea></label><label>Type<select id="mdType"><option value="general">General</option><option value="update">Update</option><option value="important">Important</option></select></label><label>Expiration (optional, local time)<input id="mdExpiry" type="datetime-local"></label><button id="mdRemove" class="secondary">Remove announcement</button>
+<h3 style="margin-top:20px">Website controls</h3><label class="task"><input type="checkbox" id="mdMaint">Maintenance mode</label><label>Maintenance message<textarea id="mdMaintText" maxlength="1000"></textarea></label><label>Published version<input id="mdVersion" maxlength="30" value="1.2"></label><label class="task"><input type="checkbox" id="mdUpdate">Show update notification</label><label>Update message<input id="mdUpdateText" maxlength="300"></label>
+<div class="row" style="margin-top:15px"><button id="mdPreview">Preview locally</button><button id="mdExport">Export announcement</button><button id="mdLogout" class="secondary">Log out</button></div><p id="mdDraftStatus" role="status" class="muted"></p></div></dialog>
+<script>
+(()=>{const el=id=>document.getElementById(id);let unlocked=false,preview=false,published=null,busy=false;
+const blank=()=>({announcement:{active:false,title:'',message:'',type:'general',expiresAt:null},maintenance:{active:false,message:''},version:'1.2',update:{active:false,message:''}});
+function render(c){const a=c.announcement||{},m=c.maintenance||{},u=c.update||{};const expiry=a.expiresAt?Date.parse(a.expiresAt):Infinity;const visible=a.active===true&&expiry>Date.now();el('mdBanner').hidden=!visible;el('mdBanner').dataset.type=a.type||'general';el('mdBannerTitle').textContent=a.title||'Announcement';el('mdBannerText').textContent=a.message||'';el('mdMaintenance').hidden=m.active!==true;el('mdMaintenanceText').textContent=m.message||'Please check back soon.';el('mdUpdateBanner').hidden=u.active!==true;el('mdUpdateBanner').textContent='MoveDay '+(c.version||'')+' — '+(u.message||'A new update is available.');}
+async function fetchConfig(){if(busy)return false;busy=true;try{const r=await fetch('./announcements.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=await r.json();if(!c||typeof c!=='object'||!c.announcement||!c.maintenance)throw Error('Invalid configuration');published=c;if(!preview)render(c);el('mdFetchStatus').textContent='Published settings loaded.';return true;}catch(e){el('mdFetchStatus').textContent='Could not load published settings: '+e.message;return false;}finally{busy=false;}}
+function fill(c){const a=c.announcement||{},m=c.maintenance||{},u=c.update||{};el('mdActive').checked=a.active===true;el('mdTitle').value=a.title||'';el('mdMessage').value=a.message||'';el('mdType').value=['general','update','important'].includes(a.type)?a.type:'general';const d=new Date(a.expiresAt||NaN);el('mdExpiry').value=Number.isFinite(+d)?new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';el('mdMaint').checked=m.active===true;el('mdMaintText').value=m.message||'';el('mdVersion').value=c.version||'1.2';el('mdUpdate').checked=u.active===true;el('mdUpdateText').value=u.message||'';}
+function draft(){const expiry=el('mdExpiry').value;return {announcement:{active:el('mdActive').checked,title:el('mdTitle').value.trim(),message:el('mdMessage').value.trim(),type:el('mdType').value,expiresAt:expiry?new Date(expiry).toISOString():null},maintenance:{active:el('mdMaint').checked,message:el('mdMaintText').value.trim()},version:el('mdVersion').value.trim()||'1.2',update:{active:el('mdUpdate').checked,message:el('mdUpdateText').value.trim()}};}
+function lock(){unlocked=false;preview=false;el('mdEditor').hidden=true;el('mdLogin').hidden=false;el('mdPin').value='';el('mdLoginStatus').textContent='';render(published||blank());}
+el('mdAdminEntry').onclick=()=>{el('mdAdminDialog').showModal();};el('mdClose').onclick=()=>el('mdAdminDialog').close();el('mdAdminDialog').addEventListener('close',lock);el('mdLogout').onclick=()=>{lock();el('mdAdminDialog').close();};
+el('mdLogin').onsubmit=async e=>{e.preventDefault();try{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(el('mdPin').value));const hex=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');if(hex!=='fd23a2c80aa5adc91430f41433648b19688cc6c4b8edde292ae532edd49fc5ed'){el('mdLoginStatus').textContent='Incorrect PIN.';return;}unlocked=true;el('mdPin').value='';el('mdLogin').hidden=true;el('mdEditor').hidden=false;fill(published||blank());}catch{el('mdLoginStatus').textContent='Open the HTTPS website to unlock.';}};
+el('mdLoad').onclick=async()=>{if(!unlocked)return;if(await fetchConfig()&&unlocked){preview=false;fill(published);render(published);}};el('mdRemove').onclick=()=>{if(!unlocked)return;el('mdActive').checked=false;el('mdTitle').value='';el('mdMessage').value='';el('mdExpiry').value='';el('mdDraftStatus').textContent='Removal drafted. Export and commit to publish.';};
+el('mdPreview').onclick=()=>{if(!unlocked)return;preview=true;render(draft());el('mdDraftStatus').textContent='Local preview only. Close the panel to restore published settings.';};el('mdExport').onclick=()=>{if(!unlocked)return;const c=draft();if(c.announcement.active&&!c.announcement.message){el('mdDraftStatus').textContent='Enter an announcement message first.';return;}const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='announcements.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);el('mdDraftStatus').textContent='Exported. Replace announcements.json in GitHub and commit.';};el('mdRetry').onclick=fetchConfig;fetchConfig();setInterval(fetchConfig,60000);setInterval(()=>{if(!preview&&published)render(published);},1000);
+})();
+</script>
+</body>
+</html>
