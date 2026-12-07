@@ -4,8 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15231c">
+<meta name="theme-color" content="#101913">
 <title>MoveDay — Your Next Chapter</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
@@ -16,16 +18,16 @@
  --text:#f1f3eb;
  --muted:#9eafa0;
  --accent:#b9d6a9;
- --border:#ffffff12;
+ --border:#ffffff15;
 }
 body.light{
  --bg:#f2f2e9;
- --panel:#ffffff;
+ --panel:#fff;
  --panel2:#e5ecdf;
  --text:#23362a;
  --muted:#637568;
  --accent:#547b56;
- --border:#00000012;
+ --border:#00000015;
 }
 body{
  margin:0;
@@ -34,54 +36,65 @@ body{
  font-family:Arial,sans-serif;
  transition:background .4s,color .4s;
 }
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;transition:.2s}
-button:active{transform:scale(.96)}
-button:hover{filter:brightness(1.12)}
-button,input,textarea,select{border-radius:12px}
+button,input,select,textarea{font:inherit}
 button{
  border:0;
+ border-radius:12px;
+ padding:13px 18px;
  background:var(--accent);
  color:var(--bg);
- padding:13px 18px;
  font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
 }
-input,textarea,select{
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{
  width:100%;
  padding:14px;
- background:var(--panel2);
- border:1px solid var(--border);
- color:var(--text);
  margin:6px 0;
+ border:1px solid var(--border);
+ border-radius:12px;
+ background:var(--panel2);
+ color:var(--text);
  outline:none;
 }
 input:focus,textarea:focus{border-color:var(--accent)}
-textarea{resize:vertical;min-height:100px}
+textarea{min-height:100px;resize:vertical}
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(30px,5vw,52px);letter-spacing:-2px}
 h2{letter-spacing:-1px}
 small,.muted{color:var(--muted)}
+.secondary{background:var(--panel2);color:var(--text)}
+.danger{background:#713c3c;color:white}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow{
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:2px;
+ color:var(--accent);
+ margin-bottom:12px;
+}
 #intro{
  position:fixed;
  inset:0;
- z-index:100;
+ z-index:1000;
+ display:grid;
+ place-items:center;
  background:#101913;
  color:#e5eddf;
- display:flex;
- align-items:center;
- justify-content:center;
  overflow:hidden;
  transition:opacity .8s,visibility .8s;
 }
 #intro.hide{opacity:0;visibility:hidden}
 .glow{
  position:absolute;
- width:400px;
- height:400px;
- background:#82ad79;
- filter:blur(150px);
- opacity:.2;
+ width:400px;height:400px;
  border-radius:50%;
+ background:#82ad79;
+ filter:blur(140px);
+ opacity:.25;
  animation:float 5s infinite alternate;
 }
 .intro-content{text-align:center;z-index:1}
@@ -90,8 +103,7 @@ small,.muted{color:var(--muted)}
  border-radius:24px;
  background:#b9d6a9;
  color:#23362a;
- display:grid;
- place-items:center;
+ display:grid;place-items:center;
  margin:0 auto 24px;
  animation:enter 1s both;
 }
@@ -101,12 +113,16 @@ small,.muted{color:var(--muted)}
  letter-spacing:-4px;
  animation:enter 1s .4s both;
 }
-.intro-sub{animation:enter 1s .9s both;color:#9eafa0}
+.intro-sub{
+ color:#9eafa0;
+ animation:enter 1s .9s both;
+}
 .loading{
  width:170px;height:3px;
  margin:30px auto;
  background:#ffffff18;
- overflow:hidden;border-radius:20px;
+ overflow:hidden;
+ border-radius:20px;
 }
 .loading div{
  height:100%;
@@ -115,7 +131,7 @@ small,.muted{color:var(--muted)}
 }
 @keyframes load{from{width:0}to{width:100%}}
 @keyframes enter{
- from{opacity:0;transform:translateY(20px);filter:blur(8px)}
+ from{opacity:0;transform:translateY(18px);filter:blur(7px)}
  to{opacity:1;transform:translateY(0);filter:blur(0)}
 }
 @keyframes float{
@@ -124,22 +140,27 @@ small,.muted{color:var(--muted)}
 @keyframes pulse{
  50%{box-shadow:0 0 35px #b9d6a933}
 }
+@keyframes spin{to{transform:rotate(360deg)}}
 .sidebar{
  position:fixed;
- top:0;bottom:0;left:0;
+ inset:0 auto 0 0;
  width:235px;
  padding:28px 18px;
- border-right:1px solid var(--border);
  background:var(--panel);
- z-index:10;
+ border-right:1px solid var(--border);
+ z-index:50;
 }
-.brand{font-size:28px;font-weight:bold;letter-spacing:-1.5px}
+.brand{
+ font-size:28px;
+ font-weight:bold;
+ letter-spacing:-1.5px;
+}
 .brand span{color:var(--accent)}
 .nav{display:grid;gap:7px;margin-top:35px}
 .nav button{
  text-align:left;
- color:var(--muted);
  background:transparent;
+ color:var(--muted);
  font-weight:normal;
 }
 .nav button.active{
@@ -147,22 +168,19 @@ small,.muted{color:var(--muted)}
  color:var(--accent);
  font-weight:bold;
 }
-main{
- margin-left:235px;
- padding:35px;
- max-width:1500px;
+.version{
+ position:absolute;
+ bottom:25px;
+ left:20px;
+ font-size:11px;
+ color:var(--muted);
 }
+main{margin-left:235px;padding:35px;max-width:1500px}
 .topbar{
- display:flex;align-items:center;
+ display:flex;
+ align-items:center;
  justify-content:space-between;
  margin-bottom:30px;
-}
-.eyebrow{
- font-size:11px;
- letter-spacing:2px;
- font-weight:bold;
- color:var(--accent);
- margin-bottom:12px;
 }
 .page{display:none}
 .page.active{display:block;animation:enter .45s both}
@@ -171,7 +189,6 @@ main{
  overflow:hidden;
  background:linear-gradient(135deg,#2c4833,#1c2d23);
  color:#eaf1e4;
- border:1px solid #ffffff12;
  padding:30px;
  border-radius:26px;
  margin-bottom:22px;
@@ -185,10 +202,8 @@ main{
  pointer-events:none;
 }
 .countdown{
- display:flex;
- gap:18px;
- position:relative;
- z-index:1;
+ display:flex;gap:18px;
+ position:relative;z-index:1;
  margin:25px 0;
 }
 .countdown strong{
@@ -197,7 +212,7 @@ main{
  font-variant-numeric:tabular-nums;
  letter-spacing:-2px;
 }
-.countdown small{color:#b8c8b8;font-size:10px}
+.countdown small{font-size:10px;color:#b8c8b8}
 .grid{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -205,9 +220,9 @@ main{
 }
 .card{
  padding:23px;
+ background:var(--panel);
  border:1px solid var(--border);
  border-radius:20px;
- background:var(--panel);
  margin-bottom:16px;
  animation:enter .5s both;
 }
@@ -219,9 +234,9 @@ main{
 .tile h3{margin:12px 0 6px}
 .tile-icon{
  width:44px;height:44px;
- border-radius:14px;
- background:var(--panel2);
  display:grid;place-items:center;
+ background:var(--panel2);
+ border-radius:14px;
  color:var(--accent);
  font-size:23px;
 }
@@ -235,22 +250,24 @@ main{
 .progress div{
  height:100%;
  background:var(--accent);
- transition:width .6s cubic-bezier(.2,.8,.2,1);
+ transition:width .6s;
 }
 .task{
- display:flex;align-items:center;
+ display:flex;
+ align-items:center;
  gap:12px;
  padding:14px 0;
  border-bottom:1px solid var(--border);
 }
-.task input{width:19px;height:19px;accent-color:var(--accent)}
-.task.done span{text-decoration:line-through;color:var(--muted)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.secondary{
- background:var(--panel2);
- color:var(--text);
+.task input{
+ width:19px;height:19px;
+ flex-shrink:0;
+ accent-color:var(--accent);
 }
-.danger{background:#713c3c;color:#fff}
+.task.done span{
+ text-decoration:line-through;
+ color:var(--muted);
+}
 .item{
  background:var(--panel2);
  border-radius:14px;
@@ -258,14 +275,21 @@ main{
  margin-top:10px;
 }
 .item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.notice{
+ background:var(--panel2);
+ padding:15px;
+ border-radius:12px;
+ font-size:13px;
+ line-height:1.6;
+}
 #toast{
  position:fixed;
  bottom:25px;right:25px;
+ padding:16px 22px;
  background:var(--accent);
  color:var(--bg);
- padding:16px 22px;
  border-radius:15px;
- z-index:200;
+ z-index:2000;
  opacity:0;
  transform:translateY(20px);
  transition:.3s;
@@ -273,21 +297,107 @@ main{
 }
 #toast.show{opacity:1;transform:translateY(0)}
 .route{
- background:#263b2c;
- border-radius:20px;
- padding:22px;
+ background:linear-gradient(135deg,#263b2c,#192c20);
+ border-radius:24px;
+ padding:25px;
  color:#d9e9d1;
  margin-bottom:20px;
 }
+#eta{font-size:36px;letter-spacing:-1.5px;margin:12px 0}
 .route svg{width:100%;height:150px}
 .route-line{
  stroke-dasharray:8 8;
  animation:routeMove 1s linear infinite;
 }
 @keyframes routeMove{to{stroke-dashoffset:-32}}
-#eta{font-size:36px;letter-spacing:-1.5px}
+.address-wrap{position:relative;margin:18px 0}
+.suggestions{
+ display:none;
+ position:absolute;
+ top:100%;left:0;right:0;
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:7px;
+ z-index:45;
+ max-height:300px;
+ overflow:auto;
+ box-shadow:0 15px 35px #0006;
+}
+.suggestions.open{
+ display:block;
+ animation:dropdown .2s both;
+}
+@keyframes dropdown{
+ from{opacity:0;transform:translateY(-8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.suggestion{
+ display:block;
+ width:100%;
+ background:transparent;
+ color:var(--text);
+ text-align:left;
+ font-weight:normal;
+ padding:14px;
+}
+.suggestion:hover{background:var(--panel2)}
+.suggestion strong{display:block;margin-bottom:5px}
+.suggestion small{line-height:1.4}
+.search-message{padding:15px;color:var(--muted);font-size:13px}
+.spinner{
+ display:inline-block;
+ width:15px;height:15px;
+ border:2px solid var(--border);
+ border-top-color:var(--accent);
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+ vertical-align:middle;
+ margin-right:8px;
+}
+.address-status{
+ color:var(--accent);
+ font-size:12px;
+ min-height:18px;
+ margin-top:8px;
+}
+.methods{
+ display:flex;
+ gap:6px;
+ background:var(--panel2);
+ padding:5px;
+ border-radius:13px;
+ margin:14px 0;
+}
+.methods button{
+ flex:1;
+ font-size:12px;
+ background:transparent;
+ color:var(--muted);
+ padding:12px 6px;
+}
+.methods button.active{
+ background:var(--panel);
+ color:var(--accent);
+}
+.method-panel{display:none}
+.method-panel.active{display:block;animation:enter .25s both}
+#map{
+ height:320px;
+ border-radius:16px;
+ background:var(--panel2);
+ margin:15px 0;
+ z-index:1;
+}
+.map-tools{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:12px;
+}
 .photo{
- width:100%;max-height:320px;
+ width:100%;
+ max-height:320px;
  object-fit:cover;
  border-radius:15px;
  margin-top:12px;
@@ -296,7 +406,7 @@ main{
  position:fixed;
  top:-15px;
  width:8px;height:14px;
- z-index:300;
+ z-index:1500;
  pointer-events:none;
  animation:fall 2.5s linear forwards;
 }
@@ -309,7 +419,7 @@ main{
  inset:0;
  background:#14251c;
  color:#dcebd6;
- z-index:90;
+ z-index:900;
  align-items:center;
  justify-content:center;
  text-align:center;
@@ -319,11 +429,13 @@ main{
 #arrival>div{animation:enter 1.5s both}
 @media(max-width:760px){
  .sidebar{
-  top:auto;bottom:0;width:100%;
-  height:76px;padding:7px;
-  border-right:0;border-top:1px solid var(--border);
+  inset:auto 0 0;
+  width:100%;height:76px;
+  padding:7px;
+  border-right:0;
+  border-top:1px solid var(--border);
  }
- .sidebar .brand,.sidebar .side-note{display:none}
+ .sidebar .brand,.sidebar .side-note,.version{display:none}
  .nav{display:flex;overflow:auto;margin:0;gap:3px}
  .nav button{white-space:nowrap;font-size:12px;padding:17px 12px}
  main{margin:0;padding:20px 16px 100px}
@@ -378,6 +490,7 @@ body.reduce-motion *,body.reduce-motion *::before{
   <button data-page="journal">Moving journal</button>
   <button data-page="settings">Settings</button>
  </nav>
+ <div class="version">V1.1 — Smart Location</div>
 </aside>
 
 <main>
@@ -404,7 +517,6 @@ body.reduce-motion *,body.reduce-motion *::before{
     <div><strong id="seconds">00</strong><small>SECONDS</small></div>
    </div>
    <small id="countdownMessage">Your new beginning awaits.</small>
-
    <svg class="hero-art" viewBox="0 0 240 180">
     <circle cx="180" cy="35" r="25" fill="#d9c99d"/>
     <path d="M0 150Q60 70 120 140Q180 80 240 140V180H0Z" fill="#58755a"/>
@@ -413,7 +525,6 @@ body.reduce-motion *,body.reduce-motion *::before{
     <rect x="109" y="115" width="27" height="45" rx="3" fill="#45644c"/>
     <rect x="78" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
     <rect x="145" y="95" width="22" height="24" rx="3" fill="#ffe2a3"/>
-    <path d="M123 160Q110 168 90 180" stroke="#d9c99d" stroke-width="15" fill="none"/>
    </svg>
   </div>
 
@@ -445,9 +556,9 @@ body.reduce-motion *,body.reduce-motion *::before{
     <div class="tile-icon">✎</div>
     <h3>Moving journal</h3><small>Remember this chapter</small>
    </div>
-   <div class="card tile" onclick="showPage('tasks');document.getElementById('taskFilter').value='Essentials';renderTasks()" tabindex="0" role="button">
+   <div class="card tile" onclick="showPage('tasks');$('taskFilter').value='Essentials';renderTasks()" tabindex="0" role="button">
     <div class="tile-icon">☆</div>
-    <h3>Essentials</h3><small>Keep the important things close</small>
+    <h3>Essentials</h3><small>Keep important things close</small>
    </div>
   </div>
  </section>
@@ -482,7 +593,6 @@ body.reduce-motion *,body.reduce-motion *::before{
  <section id="boxes" class="page">
   <div class="eyebrow">PACKING COMMAND CENTER</div>
   <h1>Box inventory.</h1>
-  <p class="muted">Know exactly where everything is.</p>
   <div class="card">
    <h3>Create a box</h3>
    <input id="boxName" placeholder="Box name">
@@ -499,6 +609,7 @@ body.reduce-motion *,body.reduce-motion *::before{
  <section id="journey" class="page">
   <div class="eyebrow">THE ROAD HOME</div>
   <h1>Your home journey.</h1>
+
   <div class="route">
    <svg viewBox="0 0 340 150">
     <path d="M0 40H340M0 110H340M80 0V150M250 0V150"
@@ -512,36 +623,118 @@ body.reduce-motion *,body.reduce-motion *::before{
    </svg>
    <small>YOUR NEW HOUSE IS</small>
    <h2 id="eta">Ready when you are.</h2>
-   <p id="distance">Calculate your journey below.</p>
-   <small>Decorative route illustration, not a live map.</small>
+   <p id="distance">Select your homes to begin.</p>
+   <small>Illustrative journey graphic</small>
   </div>
+
   <div class="card">
-   <h3>Home addresses</h3>
-   <small>Saved on this device. Avoid entering these on a shared device.</small>
-   <input id="oldAddress" placeholder="Current home address" autocomplete="off">
-   <input id="newAddress" placeholder="New home address" autocomplete="off">
-   <button onclick="saveAddresses()">Save addresses</button>
-  </div>
-  <div class="card">
-   <h3>Calculate your journey</h3>
-   <p class="muted">
-    Route calculation sends addresses to OpenStreetMap's geocoding service
-    and route coordinates to OSRM. Estimates do not include live traffic.
-   </p>
+   <div class="eyebrow">SMART LOCATION</div>
+   <h2>Find your homes.</h2>
+   <p class="muted">No API key required.</p>
+
+   <div class="notice">
+    Your saved addresses stay in this browser. Address searches, map
+    requests and route calculations send relevant information to
+    external mapping services. Use a private device.
+   </div>
+
    <label class="task">
     <input type="checkbox" id="routeConsent">
-    <span>I agree to share the required location information with these services for this calculation.</span>
+    <span>Allow external map and location requests.</span>
    </label>
-   <div class="row" style="margin-top:15px">
-    <button onclick="calculateRoute(false)">Calculate from old home</button>
-    <button class="secondary" onclick="calculateRoute(true)">Use current location</button>
+
+   <label>Select which home to configure</label>
+   <select id="addressTarget" onchange="changeTarget()">
+    <option value="old">Current home</option>
+    <option value="new">New home</option>
+   </select>
+
+   <div class="methods">
+    <button class="active" data-method="search">Search</button>
+    <button data-method="manual">Manual</button>
+    <button data-method="link">Maps link</button>
+    <button data-method="pin">Map pin</button>
    </div>
-   <p id="routeStatus" class="muted" style="margin-top:15px"></p>
+
+   <div id="method-search" class="method-panel active">
+    <div class="address-wrap">
+     <label>Search address</label>
+     <input id="addressSearch"
+      placeholder="Start typing your address..."
+      autocomplete="off" spellcheck="false">
+     <div id="suggestions" class="suggestions"></div>
+    </div>
+    <small>Type at least four characters. Add the city if necessary.</small>
+   </div>
+
+   <div id="method-manual" class="method-panel">
+    <label>Street address</label>
+    <input id="street" placeholder="Street number and street name">
+    <label>City</label>
+    <input id="city" placeholder="City">
+    <div class="grid">
+     <div>
+      <label>State</label>
+      <input id="state" placeholder="GA">
+     </div>
+     <div>
+      <label>ZIP code</label>
+      <input id="zip" placeholder="ZIP code" inputmode="numeric">
+     </div>
+    </div>
+    <div class="notice" id="formattedAddress">Your formatted address appears here.</div>
+    <button style="margin-top:12px" onclick="manualSearch()">Find matching addresses</button>
+    <div id="manualResults"></div>
+   </div>
+
+   <div id="method-link" class="method-panel">
+    <label>Google Maps link</label>
+    <input id="mapsLink" placeholder="Paste a full Google Maps location URL">
+    <p class="muted">Supports full URLs containing explicit destination coordinates. Shortened links and map-view-only links are not supported.</p>
+    <div class="row">
+     <button onclick="importMapLink()">Import location</button>
+     <button class="secondary" onclick="window.open('https://maps.google.com','_blank','noopener,noreferrer')">Open Maps</button>
+    </div>
+   </div>
+
+   <div id="method-pin" class="method-panel">
+    <p class="muted">Zoom in and tap the correct location on the map.</p>
+    <div class="map-tools">
+     <button class="secondary" onclick="initializeMap()">Load map</button>
+     <button class="secondary" onclick="centerMap()">Center on my location</button>
+    </div>
+    <div id="map"></div>
+    <small id="pinStatus">No location selected.</small>
+    <div style="margin-top:12px">
+     <button onclick="saveMapPin()">Use selected pin</button>
+    </div>
+   </div>
+
+   <div class="address-status" id="selectionStatus"></div>
+  </div>
+
+  <div class="card">
+   <h3>Saved homes</h3>
+   <small>CURRENT HOME</small>
+   <p id="savedOld">Not configured</p>
+   <small>NEW HOME</small>
+   <p id="savedNew">Not configured</p>
+   <button class="secondary" onclick="clearHomes()">Clear saved homes</button>
+  </div>
+
+  <div class="card">
+   <h3>Calculate your journey</h3>
+   <div class="row">
+    <button id="calculateBtn" onclick="calculateRoute(false)">Calculate journey</button>
+    <button id="locationBtn" class="secondary" onclick="calculateRoute(true)">Use current location</button>
+   </div>
+   <p id="routeStatus" class="muted" style="margin-top:15px" role="status"></p>
    <button class="secondary" onclick="openNavigation()">Open Google Maps</button>
   </div>
+
   <div class="card">
    <h3>Welcome home</h3>
-   <p class="muted">When you arrive, celebrate your new beginning.</p>
+   <p class="muted">Celebrate your arrival when you get there.</p>
    <button onclick="arrive()">I've arrived!</button>
   </div>
  </section>
@@ -551,9 +744,9 @@ body.reduce-motion *,body.reduce-motion *::before{
   <h1>Room studio.</h1>
   <div class="card">
    <h3>My new bedroom</h3>
-   <input type="file" id="roomFile" accept="image/*" onchange="savePhoto(this)">
-   <img id="roomPhoto" class="photo" hidden alt="Your room reference">
-   <textarea id="roomNotes" placeholder="Furniture layout, desk setup, bunk bed, lighting, decorations..."></textarea>
+   <input type="file" accept="image/*" onchange="savePhoto(this)">
+   <img id="roomPhoto" class="photo" hidden alt="Room reference">
+   <textarea id="roomNotes" placeholder="Furniture layout, desk setup, lighting, decorations..."></textarea>
    <button onclick="saveRoom()">Save room plan</button>
   </div>
  </section>
@@ -572,6 +765,16 @@ body.reduce-motion *,body.reduce-motion *::before{
  <section id="settings" class="page">
   <div class="eyebrow">YOUR EXPERIENCE</div>
   <h1>Settings.</h1>
+  <div class="card">
+   <h3>Maps & Location</h3>
+   <p class="muted">No API key is needed. MoveDay uses public mapping services.</p>
+   <div class="notice">
+    Address search: Photon<br>
+    Map display: Leaflet and OpenStreetMap<br>
+    Driving estimates: OSRM<br><br>
+    Public services may have availability and usage limitations.
+   </div>
+  </div>
   <div class="card">
    <h3>Personalization</h3>
    <label>Moving date</label>
@@ -593,10 +796,10 @@ body.reduce-motion *,body.reduce-motion *::before{
   </div>
   <div class="card">
    <h3>Your data</h3>
-   <p class="muted">Backups contain your saved addresses, notes and other personal information. Keep them private.</p>
+   <p class="muted">Backups contain private moving information. Keep them private.</p>
    <div class="row">
     <button onclick="exportData()">Export backup</button>
-    <button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button>
+    <button class="secondary" onclick="$('importFile').click()">Import backup</button>
     <button class="danger" onclick="resetData()">Reset app</button>
    </div>
    <input type="file" id="importFile" accept=".json" hidden onchange="importData(this)" style="display:none">
@@ -614,16 +817,18 @@ body.reduce-motion *,body.reduce-motion *::before{
   </svg>
   <h1 style="font-size:55px">Welcome home.</h1>
   <p>Your next chapter starts here.</p>
-  <button onclick="document.getElementById('arrival').classList.remove('show');showPage('tasks');document.getElementById('taskFilter').value='Settling in';renderTasks()">Begin settling in</button>
+  <button onclick="$('arrival').classList.remove('show');showPage('tasks');$('taskFilter').value='Settling in';renderTasks()">Begin settling in</button>
  </div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-const $ = id => document.getElementById(id);
-const KEY = 'moveday-v1';
+const $=id=>document.getElementById(id);
+const KEY='moveday-v1';
 
 function defaults(){
- const tasks = [
+ const tasks=[
   ['Organize personal belongings','Preparation'],
   ['Pack decorations','Preparation'],
   ['Pack clothes','Preparation'],
@@ -648,10 +853,14 @@ function defaults(){
   theme:'dark',
   reduceMotion:false,
   arrived:false,
-  tasks:tasks.map((t,i)=>({id:i,title:t[0],category:t[1],done:false})),
+  tasks:tasks.map((t,i)=>({
+   id:i,title:t[0],category:t[1],done:false
+  })),
   boxes:[],
   oldAddress:'',
   newAddress:'',
+  oldCoords:null,
+  newCoords:null,
   roomNotes:'',
   roomPhoto:'',
   journal:[]
@@ -661,20 +870,27 @@ function defaults(){
 function load(){
  try{
   const saved=JSON.parse(localStorage.getItem(KEY));
-  return saved ? {...defaults(),...saved} : defaults();
+  return saved?{...defaults(),...saved}:defaults();
  }catch{return defaults()}
 }
 
 let data=load();
-let toastTimer;
+let toastTimer,introTimer,searchTimer,searchController;
+let searchRevision=0;
+let routeRevision=0;
 let routeBusy=false;
+let map=null;
+let marker=null;
+let mapPin=null;
+let mapTiles=null;
+let activeMethod='search';
 
 function save(){
  try{
   localStorage.setItem(KEY,JSON.stringify(data));
   return true;
  }catch{
-  notify('Storage is full or unavailable. Export a backup.');
+  notify('Storage unavailable or full. Export a backup.');
   return false;
  }
 }
@@ -683,7 +899,7 @@ function notify(message){
  $('toast').textContent=message;
  $('toast').classList.add('show');
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2800);
+ toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);
 }
 
 function showPage(page){
@@ -692,52 +908,68 @@ function showPage(page){
  document.querySelectorAll('.nav button').forEach(b=>{
   b.classList.toggle('active',b.dataset.page===page);
  });
- window.scrollTo({top:0,behavior:'instant'});
+ cancelSearch();
+ window.scrollTo(0,0);
  refresh();
+ if(page==='journey'&&map){
+  setTimeout(()=>map.invalidateSize(),200);
+ }
 }
 
 document.querySelectorAll('.nav button').forEach(b=>{
  b.onclick=()=>showPage(b.dataset.page);
 });
+
 document.querySelectorAll('.tile').forEach(t=>{
  t.addEventListener('keydown',e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();t.click();
+  }
  });
 });
 
 function playIntro(){
+ clearTimeout(introTimer);
  const intro=$('intro');
  intro.classList.remove('hide');
  const content=intro.querySelector('.intro-content');
- const clone=content.cloneNode(true);
- content.replaceWith(clone);
- setTimeout(()=>intro.classList.add('hide'),data.reduceMotion?100:3400);
+ content.replaceWith(content.cloneNode(true));
+ introTimer=setTimeout(()=>{
+  intro.classList.add('hide');
+ },data.reduceMotion?100:3400);
 }
 
 function tick(){
  const now=new Date();
  const target=new Date(data.date+'T00:00:00');
  const remaining=Math.max(0,target-now);
+
  const values=[
   Math.floor(remaining/86400000),
   Math.floor(remaining/3600000)%24,
   Math.floor(remaining/60000)%60,
   Math.floor(remaining/1000)%60
  ];
+
  ['days','hours','minutes','seconds'].forEach((id,i)=>{
   $(id).textContent=String(values[i]).padStart(2,'0');
  });
+
  $('today').textContent=now.toLocaleDateString(undefined,{
   weekday:'long',month:'long',day:'numeric'
  });
+
  $('movingDateLabel').textContent=target.toLocaleDateString(undefined,{
   month:'long',day:'numeric',year:'numeric'
  });
+
  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const daysLeft=Math.round((target-today)/86400000);
+
  let mode='PREPARATION MODE';
  let greeting='Home is on the horizon.';
  let message='Your new beginning awaits.';
+
  if(daysLeft===1){
   mode='FINAL COUNTDOWN';
   greeting='Tomorrow, everything changes.';
@@ -750,11 +982,13 @@ function tick(){
   greeting='A new chapter begins.';
   message='Your moving date has passed.';
  }
+
  if(data.arrived){
   mode='WELCOME HOME';
   greeting='Welcome to your new home.';
   message='Make your new space yours.';
  }
+
  $('mode').textContent=mode;
  $('greeting').textContent=greeting;
  $('countdownMessage').textContent=message;
@@ -762,10 +996,12 @@ function tick(){
 
 function renderProgress(){
  const done=data.tasks.filter(t=>t.done).length;
- const percent=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+ const percent=data.tasks.length?
+  Math.round(done/data.tasks.length*100):0;
  $('progressText').textContent=percent+'% complete';
  $('progressBar').style.width=percent+'%';
- $('progressDetail').textContent=done+' of '+data.tasks.length+' missions completed';
+ $('progressDetail').textContent=
+  done+' of '+data.tasks.length+' missions completed';
  $('boxSummary').textContent=data.boxes.length+' boxes tracked';
 }
 
@@ -773,7 +1009,10 @@ function renderTasks(){
  const list=$('taskList');
  list.replaceChildren();
  const filter=$('taskFilter').value;
- data.tasks.filter(t=>filter==='All tasks'||t.category===filter).forEach(t=>{
+
+ data.tasks.filter(t=>
+  filter==='All tasks'||t.category===filter
+ ).forEach(t=>{
   const row=document.createElement('label');
   row.className='task'+(t.done?' done':'');
   const check=document.createElement('input');
@@ -781,16 +1020,16 @@ function renderTasks(){
   check.checked=t.done;
   const title=document.createElement('span');
   title.textContent=t.title;
+
   check.onchange=()=>{
    t.done=check.checked;
-   save();
-   renderTasks();
-   renderProgress();
+   save();renderTasks();renderProgress();
    if(t.done){
     notify('Mission completed!');
     if(data.tasks.every(x=>x.done))celebrate();
    }
   };
+
   row.append(check,title);
   list.append(row);
  });
@@ -799,10 +1038,12 @@ function renderTasks(){
 function addTask(){
  const title=$('newTask').value.trim();
  if(!title)return notify('Enter a mission first.');
+
  data.tasks.push({
   id:Date.now(),title,
   category:$('newCategory').value,done:false
  });
+
  $('newTask').value='';
  save();refresh();notify('Mission added.');
 }
@@ -810,13 +1051,14 @@ function addTask(){
 function addBox(){
  const name=$('boxName').value.trim();
  if(!name)return notify('Give your box a name.');
+
  data.boxes.push({
-  id:Date.now(),
-  name,
+  id:Date.now(),name,
   room:$('boxRoom').value,
   items:$('boxItems').value,
   status:'Not packed'
  });
+
  ['boxName','boxRoom','boxItems'].forEach(id=>$(id).value='');
  save();refresh();notify('Box added.');
 }
@@ -825,117 +1067,579 @@ function renderBoxes(){
  const list=$('boxList');
  list.replaceChildren();
  const query=$('boxSearch').value.toLowerCase();
+
  const boxes=data.boxes.filter(b=>
   [b.name,b.room,b.items].join(' ').toLowerCase().includes(query)
  );
+
  if(!boxes.length)list.textContent='No matching boxes yet.';
+
  boxes.forEach(b=>{
   const card=document.createElement('div');
   card.className='item';
+
   const title=document.createElement('h3');
   title.textContent=b.name;
+
   const room=document.createElement('small');
   room.textContent=b.room||'No room assigned';
+
   const items=document.createElement('p');
   items.textContent=b.items||'No items recorded';
+
   const status=document.createElement('select');
+
   ['Not packed','Packed','In transit','Arrived','Unpacked'].forEach(s=>{
    status.add(new Option(s,s));
   });
+
   status.value=b.status;
   status.onchange=()=>{
-   b.status=status.value;save();notify('Box status updated.');
+   b.status=status.value;
+   save();notify('Box status updated.');
   };
+
   const remove=document.createElement('button');
   remove.className='secondary';
   remove.textContent='Remove box';
+
   remove.onclick=()=>{
    if(confirm('Remove this box?')){
     data.boxes=data.boxes.filter(x=>x.id!==b.id);
     save();refresh();
    }
   };
+
   card.append(title,room,items,status,remove);
   list.append(card);
  });
 }
 
-function saveAddresses(){
- data.oldAddress=$('oldAddress').value.trim();
- data.newAddress=$('newAddress').value.trim();
- if(save())notify('Addresses saved on this device.');
+/* SMART LOCATION SYSTEM */
+
+function consent(){
+ if(!$('routeConsent').checked){
+  notify('Allow external map requests first.');
+  return false;
+ }
+ return true;
 }
 
-async function geocode(address){
- const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(address);
- const response=await fetch(url);
- if(!response.ok)throw Error('Address lookup is unavailable.');
- const results=await response.json();
- if(!results.length)throw Error('Address not found. Check the spelling.');
- return [Number(results[0].lon),Number(results[0].lat)];
+function validCoords(c){
+ return Array.isArray(c)&&c.length===2&&
+  c.every(Number.isFinite)&&
+  Math.abs(c[0])<=180&&Math.abs(c[1])<=90;
+}
+
+function target(){
+ return $('addressTarget').value;
+}
+
+function cancelSearch(){
+ clearTimeout(searchTimer);
+ searchController?.abort();
+ searchRevision++;
+ $('suggestions').classList.remove('open');
+ $('manualResults').replaceChildren();
+}
+
+function resetRoute(){
+ routeRevision++;
+ $('eta').textContent='Ready when you are.';
+ $('distance').textContent='Calculate your journey.';
+ $('journeySummary').textContent='Plan your route';
+ $('routeStatus').textContent='';
+}
+
+function changeTarget(){
+ cancelSearch();
+ mapPin=null;
+ if(marker&&map){map.removeLayer(marker);marker=null}
+ $('pinStatus').textContent='No location selected.';
+ $('addressSearch').value=data[target()+'Address']||'';
+ $('selectionStatus').textContent='';
+}
+
+document.querySelectorAll('[data-method]').forEach(b=>{
+ b.onclick=()=>{
+  cancelSearch();
+  activeMethod=b.dataset.method;
+
+  document.querySelectorAll('[data-method]').forEach(x=>{
+   x.classList.toggle('active',x===b);
+  });
+
+  document.querySelectorAll('.method-panel').forEach(p=>{
+   p.classList.remove('active');
+  });
+
+  $('method-'+activeMethod).classList.add('active');
+
+  if(activeMethod==='pin'&&map){
+   setTimeout(()=>map.invalidateSize(),200);
+  }
+ };
+});
+
+$('routeConsent').addEventListener('change',()=>{
+ if(!$('routeConsent').checked){
+  cancelSearch();
+  resetRoute();
+  if(map&&mapTiles){
+   map.removeLayer(mapTiles);
+   mapTiles=null;
+  }
+ }
+});
+
+function saveLocation(type,label,coords){
+ if(!validCoords(coords)){
+  return notify('Invalid location coordinates.');
+ }
+
+ data[type+'Address']=label;
+ data[type+'Coords']=coords;
+ save();
+ cancelSearch();
+ resetRoute();
+ renderHomes();
+
+ $('addressSearch').value=label;
+ $('selectionStatus').textContent=
+  (type==='old'?'Current home':'New home')+' location saved.';
+
+ notify('Location saved.');
+}
+
+function renderHomes(){
+ ['old','new'].forEach(type=>{
+  const label=data[type+'Address'];
+  const coords=data[type+'Coords'];
+
+  $(type==='old'?'savedOld':'savedNew').textContent=
+   label?
+   label+(validCoords(coords)?' — Selected':' — Select a matching location'):
+   'Not configured';
+ });
+}
+
+function clearHomes(){
+ if(!confirm('Clear both saved home locations?'))return;
+
+ data.oldAddress='';
+ data.newAddress='';
+ data.oldCoords=null;
+ data.newCoords=null;
+ save();
+ resetRoute();
+ changeTarget();
+ renderHomes();
+}
+
+function formatFeature(feature){
+ const p=feature.properties||{};
+ const street=[p.housenumber,p.street].filter(Boolean).join(' ');
+ const title=street||p.name||p.city||'Location';
+ const parts=[
+  p.city||p.town||p.village||p.district,
+  p.state,
+  p.postcode,
+  p.country
+ ].filter(Boolean);
+
+ return {
+  title,
+  subtitle:[...new Set(parts)].join(', '),
+  label:[title,...new Set(parts)].join(', '),
+  coords:feature.geometry?.coordinates
+ };
+}
+
+async function searchPhoton(query,signal){
+ const url=new URL('https://photon.komoot.io/api/');
+ url.searchParams.set('q',query);
+ url.searchParams.set('limit','6');
+ url.searchParams.set('lang','en');
+
+ const response=await fetch(url,{signal});
+
+ if(response.status===429){
+  throw Error('Search limit reached. Try again later.');
+ }
+
+ if(!response.ok){
+  throw Error('Address search is temporarily unavailable.');
+ }
+
+ const result=await response.json();
+
+ return (result.features||[])
+  .map(formatFeature)
+  .filter(x=>validCoords(x.coords));
+}
+
+function showSearchMessage(container,message,loading=false){
+ container.replaceChildren();
+ const div=document.createElement('div');
+ div.className='search-message';
+
+ if(loading){
+  const spinner=document.createElement('span');
+  spinner.className='spinner';
+  div.append(spinner);
+ }
+
+ div.append(document.createTextNode(message));
+ container.append(div);
+}
+
+function renderSuggestions(container,results,type){
+ container.replaceChildren();
+
+ if(!results.length){
+  showSearchMessage(
+   container,
+   'No matches found. Add the city or try Map pin.'
+  );
+  return;
+ }
+
+ results.forEach(result=>{
+  const button=document.createElement('button');
+  button.className='suggestion';
+
+  const title=document.createElement('strong');
+  title.textContent=result.title;
+
+  const subtitle=document.createElement('small');
+  subtitle.textContent=result.subtitle;
+
+  button.append(title,subtitle);
+
+  button.onclick=()=>{
+   saveLocation(type,result.label,result.coords);
+  };
+
+  container.append(button);
+ });
+}
+
+async function runSearch(query,container,type){
+ if(!consent())return;
+
+ searchController?.abort();
+ searchController=new AbortController();
+
+ const revision=++searchRevision;
+ const controller=searchController;
+
+ showSearchMessage(container,'Finding addresses...',true);
+
+ try{
+  const results=await searchPhoton(query,controller.signal);
+
+  if(revision!==searchRevision||!$('routeConsent').checked)return;
+
+  renderSuggestions(container,results,type);
+
+ }catch(error){
+  if(error.name==='AbortError'||revision!==searchRevision)return;
+
+  showSearchMessage(
+   container,
+   error.message+' Try manual entry or Map pin.'
+  );
+ }
+}
+
+$('addressSearch').addEventListener('input',()=>{
+ cancelSearch();
+
+ const query=$('addressSearch').value.trim();
+
+ if(query.length<4)return;
+ if(!consent())return;
+
+ const type=target();
+
+ $('suggestions').classList.add('open');
+ showSearchMessage($('suggestions'),'Searching...',true);
+
+ searchTimer=setTimeout(()=>{
+  runSearch(query,$('suggestions'),type);
+ },900);
+});
+
+$('addressSearch').addEventListener('keydown',e=>{
+ if(e.key==='Escape')cancelSearch();
+
+ if(e.key==='Enter'){
+  e.preventDefault();
+  const first=$('suggestions').querySelector('.suggestion');
+  if(first)first.click();
+ }
+});
+
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.address-wrap')){
+  $('suggestions').classList.remove('open');
+ }
+});
+
+function formatted(){
+ return [
+  $('street').value.trim(),
+  $('city').value.trim(),
+  [$('state').value.trim(),$('zip').value.trim()]
+   .filter(Boolean).join(' ')
+ ].filter(Boolean).join(', ');
+}
+
+['street','city','state','zip'].forEach(id=>{
+ $(id).addEventListener('input',()=>{
+  $('formattedAddress').textContent=
+   formatted()||'Your formatted address appears here.';
+ });
+});
+
+function manualSearch(){
+ if(!$('street').value.trim()||!$('city').value.trim()){
+  return notify('Enter the street and city.');
+ }
+
+ cancelSearch();
+
+ runSearch(formatted(),$('manualResults'),target());
+}
+
+function importMapLink(){
+ const value=$('mapsLink').value.trim();
+
+ try{
+  const url=new URL(value);
+
+  if(url.protocol!=='https:'||
+     !['www.google.com','google.com','maps.google.com'].includes(url.hostname)){
+   throw Error('Use a full Google Maps URL.');
+  }
+
+  const decoded=decodeURIComponent(url.href);
+
+  let match=decoded.match(
+   /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/
+  );
+
+  if(!match){
+   const query=url.searchParams.get('query')||
+    url.searchParams.get('q')||'';
+
+   match=query.match(
+    /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/
+   );
+  }
+
+  if(!match){
+   throw Error('No explicit destination coordinates found. Try Map pin.');
+  }
+
+  const coords=[Number(match[2]),Number(match[1])];
+
+  if(!validCoords(coords))throw Error('Invalid coordinates.');
+
+  if(!confirm('Save these coordinates? Verify the location on the map before calculating your journey.'))return;
+
+  saveLocation(
+   target(),
+   'Imported location ('+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+')',
+   coords
+  );
+
+ }catch(error){notify(error.message)}
+}
+
+function initializeMap(){
+ if(!consent())return false;
+
+ if(typeof L==='undefined'){
+  notify('Map library could not load.');
+  return false;
+ }
+
+ if(!map){
+  const coords=data[target()+'Coords'];
+
+  map=L.map('map').setView(
+   validCoords(coords)?[coords[1],coords[0]]:[39.5,-98.35],
+   validCoords(coords)?16:4
+  );
+
+  map.on('click',e=>{
+   if(!$('routeConsent').checked)return;
+
+   mapPin=[e.latlng.lng,e.latlng.lat];
+
+   if(marker)map.removeLayer(marker);
+
+   marker=L.marker(e.latlng).addTo(map);
+
+   $('pinStatus').textContent='Pin selected. Confirm to save.';
+  });
+ }
+
+ if(!mapTiles){
+  mapTiles=L.tileLayer(
+   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+   {
+    maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors'
+   }
+  ).addTo(map);
+ }
+
+ setTimeout(()=>map.invalidateSize(),200);
+ return true;
 }
 
 function currentLocation(){
  return new Promise((resolve,reject)=>{
-  if(!navigator.geolocation)return reject(Error('Location is unavailable.'));
+  if(!navigator.geolocation){
+   return reject(Error('Location is unavailable.'));
+  }
+
   navigator.geolocation.getCurrentPosition(
    p=>resolve([p.coords.longitude,p.coords.latitude]),
-   ()=>reject(Error('Location permission was denied or unavailable.')),
-   {enableHighAccuracy:false,timeout:15000,maximumAge:0}
+   ()=>reject(Error('Location permission denied or unavailable.')),
+   {
+    enableHighAccuracy:false,
+    timeout:15000,
+    maximumAge:0
+   }
   );
  });
 }
 
-async function calculateRoute(useLocation){
- if(routeBusy)return;
- if(!$('routeConsent').checked){
-  return notify('Please review and accept the location-sharing notice.');
- }
- const destination=$('newAddress').value.trim();
- const origin=$('oldAddress').value.trim();
- if(!destination||(!useLocation&&!origin)){
-  return notify('Enter the required addresses.');
- }
- routeBusy=true;
- $('routeStatus').textContent='Calculating your journey...';
+async function centerMap(){
+ if(!initializeMap())return;
+
  try{
-  const start=useLocation?await currentLocation():await geocode(origin);
-  if(!useLocation)await new Promise(r=>setTimeout(r,1200));
-  const end=await geocode(destination);
+  const coords=await currentLocation();
+
+  if(!$('routeConsent').checked)return;
+
+  map.setView([coords[1],coords[0]],16);
+
+ }catch(error){notify(error.message)}
+}
+
+function saveMapPin(){
+ if(!consent())return;
+
+ if(!validCoords(mapPin)){
+  return notify('Tap a location on the map first.');
+ }
+
+ saveLocation(
+  target(),
+  'Selected map location ('+
+   mapPin[1].toFixed(5)+', '+mapPin[0].toFixed(5)+')',
+  [...mapPin]
+ );
+}
+
+/* JOURNEY CALCULATION */
+
+async function calculateRoute(useLocation){
+ if(routeBusy||!consent())return;
+
+ if(!validCoords(data.newCoords)){
+  return notify('Select your new home location first.');
+ }
+
+ if(!useLocation&&!validCoords(data.oldCoords)){
+  return notify('Select your current home location first.');
+ }
+
+ routeBusy=true;
+ const revision=++routeRevision;
+
+ $('calculateBtn').disabled=true;
+ $('locationBtn').disabled=true;
+ $('routeStatus').textContent='Calculating your journey...';
+
+ try{
+  const start=useLocation?
+   await currentLocation():[...data.oldCoords];
+
+  if(revision!==routeRevision||!$('routeConsent').checked)return;
+
+  const end=[...data.newCoords];
+
   const url='https://router.project-osrm.org/route/v1/driving/'+
    start.join(',')+';'+end.join(',')+'?overview=false';
+
   const response=await fetch(url);
-  if(!response.ok)throw Error('Routing service unavailable.');
+
+  if(!response.ok){
+   throw Error('Routing service temporarily unavailable.');
+  }
+
   const result=await response.json();
-  if(!result.routes?.length)throw Error('No driving route found.');
+
+  if(revision!==routeRevision||!$('routeConsent').checked)return;
+
+  if(!result.routes?.length){
+   throw Error('No driving route found. Check your selected locations.');
+  }
+
   const route=result.routes[0];
   const mins=Math.max(1,Math.round(route.duration/60));
   const miles=(route.distance/1609.344).toFixed(1);
   const eta=new Date(Date.now()+route.duration*1000);
+
   $('eta').textContent=mins+' minutes away!';
-  $('distance').textContent=miles+' miles · Estimated arrival '+
+
+  $('distance').textContent=
+   miles+' miles · Estimated arrival '+
    eta.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
   $('journeySummary').textContent=mins+' minutes away';
-  $('routeStatus').textContent='Estimated driving time, without live traffic. Recalculate to update.';
+
+  $('routeStatus').textContent=
+   'Estimated driving time without live traffic. Recalculate to update.';
+
   notify('Journey calculated.');
+
  }catch(error){
+  if(revision!==routeRevision)return;
+
   $('eta').textContent='Journey unavailable';
   $('distance').textContent='Try again or open Google Maps.';
   $('routeStatus').textContent=error.message;
+
  }finally{
   routeBusy=false;
+  $('calculateBtn').disabled=false;
+  $('locationBtn').disabled=false;
  }
 }
 
 function openNavigation(){
- const destination=$('newAddress').value.trim();
- if(!destination)return notify('Enter your new home address first.');
- if(!confirm('Open Google Maps and share your destination address with Google?'))return;
+ if(!validCoords(data.newCoords)){
+  return notify('Select your new home first.');
+ }
+
+ if(!confirm('Share your selected destination with Google Maps?'))return;
+
+ const destination=data.newCoords[1]+','+data.newCoords[0];
+
  window.open(
-  'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving',
+  'https://www.google.com/maps/dir/?api=1&destination='+
+  encodeURIComponent(destination)+'&travelmode=driving',
   '_blank','noopener,noreferrer'
  );
 }
+
+/* ROOM AND JOURNAL */
 
 function arrive(){
  data.arrived=true;
@@ -952,31 +1656,49 @@ function saveRoom(){
 function savePhoto(input){
  const file=input.files[0];
  if(!file)return;
- if(!file.type.startsWith('image/'))return notify('Select an image.');
+
+ if(!file.type.startsWith('image/')){
+  return notify('Select an image.');
+ }
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   const img=new Image();
+
   img.onload=()=>{
    const scale=Math.min(1,1000/Math.max(img.width,img.height));
    const canvas=document.createElement('canvas');
+
    canvas.width=Math.round(img.width*scale);
    canvas.height=Math.round(img.height*scale);
-   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+
+   canvas.getContext('2d').drawImage(
+    img,0,0,canvas.width,canvas.height
+   );
+
    data.roomPhoto=canvas.toDataURL('image/jpeg',.75);
    $('roomPhoto').src=data.roomPhoto;
    $('roomPhoto').hidden=false;
+
    if(save())notify('Room photo saved.');
   };
-  img.onerror=()=>notify('This image format could not be opened.');
+
+  img.onerror=()=>notify('Unable to open this image.');
   img.src=reader.result;
  };
+
  reader.readAsDataURL(file);
 }
 
 function addJournal(){
  const text=$('journalText').value.trim();
  if(!text)return notify('Write something first.');
- data.journal.unshift({text,date:new Date().toISOString()});
+
+ data.journal.unshift({
+  text,date:new Date().toISOString()
+ });
+
  $('journalText').value='';
  save();renderJournal();notify('Memory saved.');
 }
@@ -984,20 +1706,26 @@ function addJournal(){
 function renderJournal(){
  const list=$('journalList');
  list.replaceChildren();
+
  data.journal.forEach(entry=>{
   const card=document.createElement('div');
   card.className='card';
+
   const date=document.createElement('small');
   date.textContent=new Date(entry.date).toLocaleString();
+
   const text=document.createElement('p');
   text.style.whiteSpace='pre-wrap';
   text.style.overflowWrap='anywhere';
   text.style.marginTop='12px';
   text.textContent=entry.text;
+
   card.append(date,text);
   list.append(card);
  });
 }
+
+/* SETTINGS */
 
 function applyTheme(){
  document.body.classList.toggle('light',data.theme==='light');
@@ -1006,55 +1734,80 @@ function applyTheme(){
 
 function saveSettings(){
  if(!$('dateSetting').value)return notify('Choose a moving date.');
+
  data.date=$('dateSetting').value;
  data.theme=$('themeSetting').value;
  data.reduceMotion=$('motionSetting').checked;
+
  applyTheme();save();tick();notify('Settings saved.');
 }
 
 function celebrate(){
- if(data.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(data.reduceMotion||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
  for(let i=0;i<65;i++){
   const particle=document.createElement('div');
+
   particle.className='confetti';
   particle.style.left=Math.random()*100+'vw';
-  particle.style.background=['#b9d6a9','#e8d5a5','#ffffff','#6d9a7c'][i%4];
+  particle.style.background=[
+   '#b9d6a9','#e8d5a5','#ffffff','#6d9a7c'
+  ][i%4];
+
   particle.style.animationDelay=Math.random()*.7+'s';
+
   document.body.append(particle);
   setTimeout(()=>particle.remove(),3500);
  }
 }
 
 function exportData(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:'application/json'}
+ );
+
  const url=URL.createObjectURL(blob);
  const link=document.createElement('a');
- link.href=url;link.download='MoveDay-backup.json';
+
+ link.href=url;
+ link.download='MoveDay-backup.json';
  link.click();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 async function importData(input){
  try{
   const imported=JSON.parse(await input.files[0].text());
-  if(!Array.isArray(imported.tasks)||!Array.isArray(imported.boxes)||
-     !Array.isArray(imported.journal)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(imported.date.replace(/\\/g,''))){
-   // Validate the date independently.
-   if(!Array.isArray(imported.tasks)||!Array.isArray(imported.boxes)||
-      !Array.isArray(imported.journal)||!/^\d{4}-\d{2}-\d{2}$/.test(imported.date)){
-    throw Error('Invalid backup');
-   }
+
+  if(!Array.isArray(imported.tasks)||
+     !Array.isArray(imported.boxes)||
+     !Array.isArray(imported.journal)||
+     !/^\d{4}-\d{2}-\d{2}$/.test(imported.date)||
+     !Number.isFinite(new Date(imported.date+'T00:00:00').getTime())){
+   throw Error('Invalid backup');
   }
+
   if(!confirm('Replace your current MoveDay data?'))return;
+
   data={...defaults(),...imported};
-  save();location.reload();
+
+  if(!validCoords(data.oldCoords))data.oldCoords=null;
+  if(!validCoords(data.newCoords))data.newCoords=null;
+
+  if(save())location.reload();
+
  }catch{notify('Unable to import this backup.')}
+
  input.value='';
 }
 
 function resetData(){
  if(confirm('Permanently clear all MoveDay data on this device?')){
   localStorage.removeItem(KEY);
+  localStorage.removeItem('moveday-geoapify-key');
   location.reload();
  }
 }
@@ -1064,15 +1817,15 @@ function refresh(){
  renderTasks();
  renderBoxes();
  renderJournal();
+ renderHomes();
  tick();
 }
 
-$('oldAddress').value=data.oldAddress;
-$('newAddress').value=data.newAddress;
 $('roomNotes').value=data.roomNotes;
 $('dateSetting').value=data.date;
 $('themeSetting').value=data.theme;
 $('motionSetting').checked=data.reduceMotion;
+$('addressSearch').value=data.oldAddress;
 
 if(data.roomPhoto){
  $('roomPhoto').src=data.roomPhoto;
