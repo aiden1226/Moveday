@@ -2,7 +2,7 @@
   "announcement": {
     "active": true,
     "title": "Welcome from bam studios!",
-    "message": "Welcome to move day! You can track move in items with the checklist build in, you can track the current house your in to the new house your moving into, and so much more! Enjoy! - Bam studios",
+    "message": "Welcome to move day! You can track move in items with the checklist build in, you can track the current house your in to the new house your moving into, and so much more! Enjoy! (Please note, when an update comes your locations will still be there, but you will have to calculate the journey again!) - Bam studios",
     "type": "general",
     "expiresAt": "2029-09-09T02:16:00.000Z"
   },
