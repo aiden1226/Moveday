@@ -1,14 +1,18 @@
 {
   "announcement": {
-    "active": false,
-    "title": "",
-    "message": "",
+    "active": true,
+    "title": "Welcome from bam studios!",
+    "message": "Welcome to move day! You can track move in items with the checklist build in, you can track the current house your in to the new house your moving into, and so much more! Enjoy! - Bam studios",
     "type": "general",
-    "expiresAt": null
+    "expiresAt": "2029-09-09T02:16:00.000Z"
   },
   "maintenance": {
-    "active": false,
-    "message": ""
+    "active": true,
+    "message": "UNDER DEVELOPMENT"
   },
-  "version": "1.2"
+  "version": "1.1",
+  "update": {
+    "active": true,
+    "message": "Original brought back"
+  }
 }
